@@ -15,7 +15,7 @@ import { analyzeWithGit } from "../src/features/review/git-fallback.js";
 import { reviewPackSchema } from "../src/features/review/schema.js";
 import { captureWorkspaceSnapshot, isSnapshotCurrent, validateGitRef } from "../src/paperclip/git.js";
 import { assertBoundedWorkspaceInputs } from "../src/paperclip/workspace-guard.js";
-import { executeKujo, terminateActiveKujoProcesses } from "../src/runtime/execute-kujo.js";
+import { executeKujo, terminateActiveKujoProcesses, windowsTaskkillPath } from "../src/runtime/execute-kujo.js";
 
 const execFileAsync = promisify(execFile);
 
@@ -38,6 +38,13 @@ describe("hostile contract inputs", () => {
         expect.objectContaining({ path: "link", additions: 0 }),
       ]));
     } finally { await rm(root, { recursive: true, force: true }); }
+  });
+
+  it("uses an absolute Windows system executable for process cleanup", () => {
+    expect(windowsTaskkillPath({ SystemRoot: String.raw`D:\Windows` })).toBe(String.raw`D:\Windows\System32\taskkill.exe`);
+    expect(windowsTaskkillPath({ WINDIR: String.raw`C:\Win` })).toBe(String.raw`C:\Win\System32\taskkill.exe`);
+    expect(windowsTaskkillPath({ SystemRoot: "relative" })).toBeNull();
+    expect(windowsTaskkillPath({ PATH: "C:\\UserTools" })).toBeNull();
   });
 
   it("rejects unknown configuration keys and non-finite limits", () => {

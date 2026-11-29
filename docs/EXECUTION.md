@@ -280,6 +280,8 @@ aborts the native command. On POSIX the supervisor is outside the worker's proce
 group, so an abrupt worker-group kill does not prevent this cleanup. This is a
 per-invocation child, with no daemon, port, runtime download or new host capability.
 
+On Windows, process-tree cleanup starts the system Taskkill executable through its absolute path. If the utility fails or exceeds two seconds, the supervisor stops the direct child and closes its capture streams.
+
 The worker accepts a terminal response only after the supervisor exits cleanly.
 Missing, malformed or lost supervisor responses remain unconfirmed. Public
 execution limits and human approval remain unchanged. The private supervisor's
