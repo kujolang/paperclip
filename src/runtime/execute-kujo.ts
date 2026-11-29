@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
 import { realpath, stat } from "node:fs/promises";
-import { isAbsolute } from "node:path";
+import { isAbsolute, win32 } from "node:path";
 import { KujoPluginError } from "./errors.js";
 import type { ExecuteKujoInput, ExecuteKujoResult } from "./types.js";
 
@@ -34,6 +34,12 @@ export function safeChildEnv(extra: Record<string, string> = {}): NodeJS.Process
     GIT_CONFIG_KEY_2: "diff.external",
     GIT_CONFIG_VALUE_2: "",
   };
+}
+
+export function windowsTaskkillPath(environment: NodeJS.ProcessEnv): string | null {
+  const systemRoot = environment.SystemRoot || environment.WINDIR;
+  if (!systemRoot || !/^[A-Za-z]:[\\/]/.test(systemRoot)) return null;
+  return win32.join(systemRoot, "System32", "taskkill.exe");
 }
 
 async function assertDirectory(cwd: string): Promise<string> {
@@ -83,15 +89,27 @@ export async function executeKujo(input: ExecuteKujoInput): Promise<ExecuteKujoR
     };
 
     const forceWindowsTree = (): Promise<void> => new Promise((done) => {
-      if (!child.pid) return done();
-      const killer = spawn("taskkill.exe", ["/pid", String(child.pid), "/t", "/f"], {
+      let finished = false;
+      const finish = (killChild = false) => {
+        if (finished) return;
+        finished = true;
+        if (killChild && child.exitCode === null && child.signalCode === null) child.kill("SIGKILL");
+        child.stdout.destroy();
+        child.stderr.destroy();
+        done();
+      };
+      if (!child.pid) return finish();
+      const taskkill = windowsTaskkillPath(process.env);
+      if (!taskkill) return finish(true);
+      const killer = spawn(taskkill, ["/pid", String(child.pid), "/t", "/f"], {
         env: safeChildEnv(),
         shell: false,
         stdio: "ignore",
         windowsHide: true,
+        signal: AbortSignal.timeout(2_000),
       });
-      killer.once("error", () => { child.kill("SIGKILL"); done(); });
-      killer.once("close", () => done());
+      killer.once("error", () => finish(true));
+      killer.once("close", (code) => finish(code !== 0));
     });
 
     const terminate = () => {
