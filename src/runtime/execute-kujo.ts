@@ -100,7 +100,12 @@ export async function executeKujo(input: ExecuteKujoInput): Promise<ExecuteKujoR
       } else {
         signalTree("SIGTERM");
         treeTermination ??= new Promise<void>((done) => {
-          killTimer = setTimeout(() => { signalTree("SIGKILL"); done(); }, 1_000);
+          killTimer = setTimeout(() => {
+            signalTree("SIGKILL");
+            child.stdout.destroy();
+            child.stderr.destroy();
+            done();
+          }, 1_000);
           killTimer.unref();
         });
       }
@@ -149,6 +154,12 @@ export async function executeKujo(input: ExecuteKujoInput): Promise<ExecuteKujoR
       cleanup();
       reject(new KujoPluginError("KUJO_RUNTIME_EXEC_FAILED", error.message, { executable: input.executable }));
     });
+
+    if (process.platform !== "win32") {
+      child.once("exit", () => {
+        if (!treeTermination) signalTree("SIGKILL");
+      });
+    }
 
     child.once("close", async (code) => {
       clearTimeout(timer);

@@ -1,10 +1,15 @@
 import { execFile } from "node:child_process";
-import { readFile } from "node:fs/promises";
-import { join } from "node:path";
+import { constants } from "node:fs";
+import { lstat, open } from "node:fs/promises";
+import { isAbsolute, relative, resolve, sep } from "node:path";
 import { promisify } from "node:util";
+import { KujoPluginError } from "../../runtime/errors.js";
 import { safeChildEnv } from "../../runtime/execute-kujo.js";
 
 const execFileAsync = promisify(execFile);
+
+const MAX_UNTRACKED_FILE_BYTES = 25_000_000;
+const MAX_UNTRACKED_TOTAL_BYTES = 100_000_000;
 
 type FileChange = { path: string; status: string; additions: number; deletions: number; binary: boolean };
 
@@ -28,6 +33,43 @@ async function git(cwd: string, args: string[]): Promise<string> {
   return stdout;
 }
 
+async function untrackedLineCount(cwd: string, path: string, budget: { remaining: number }): Promise<number> {
+  const filename = resolve(cwd, path);
+  const nested = relative(cwd, filename);
+  if (!nested || nested === ".." || nested.startsWith(`..${sep}`) || isAbsolute(nested)) return 0;
+
+  const expected = await lstat(filename).catch(() => null);
+  if (!expected?.isFile() || expected.nlink !== 1 || expected.size > MAX_UNTRACKED_FILE_BYTES) return 0;
+  if (expected.size > budget.remaining) {
+    throw new KujoPluginError("KUJO_OUTPUT_LIMIT", "Git fallback untracked files exceed the line-count budget");
+  }
+  budget.remaining -= expected.size;
+
+  try {
+    const file = await open(filename, constants.O_RDONLY | (constants.O_NONBLOCK || 0) | (constants.O_NOFOLLOW || 0));
+    try {
+      const actual = await file.stat();
+      if (!actual.isFile() || actual.nlink !== 1 || actual.size !== expected.size
+        || actual.dev !== expected.dev || actual.ino !== expected.ino) return 0;
+      const chunk = Buffer.alloc(Math.min(64 * 1024, expected.size + 1));
+      let position = 0;
+      let lines = 0;
+      while (position <= expected.size) {
+        const { bytesRead } = await file.read(chunk, 0, Math.min(chunk.length, expected.size + 1 - position), position);
+        if (!bytesRead) return lines;
+        position += bytesRead;
+        for (let offset = 0; offset < bytesRead; offset++) {
+          if (chunk[offset] === 10) lines++;
+        }
+      }
+      return 0;
+    } finally { await file.close(); }
+  } catch {
+    // A disappeared or unreadable file remains an addition with unknown churn.
+    return 0;
+  }
+}
+
 export async function analyzeWithGit(input: {
   cwd: string;
   mode?: "working_tree" | "range";
@@ -36,8 +78,8 @@ export async function analyzeWithGit(input: {
 }) {
   const spec = input.mode === "range" && input.head ? `${input.base}..${input.head}` : input.base;
   const [numstat, statuses, untracked] = await Promise.all([
-    git(input.cwd, ["diff", "--numstat", "--no-renames", "-z", spec]),
-    git(input.cwd, ["diff", "--name-status", "--no-renames", "-z", spec]),
+    git(input.cwd, ["diff", "--numstat", "--no-ext-diff", "--no-textconv", "--no-renames", "-z", spec, "--"]),
+    git(input.cwd, ["diff", "--name-status", "--no-ext-diff", "--no-textconv", "--no-renames", "-z", spec, "--"]),
     input.mode === "range" ? Promise.resolve("") : git(input.cwd, ["ls-files", "--others", "--exclude-standard", "-z"]),
   ]);
   const statusParts = statuses.split("\0").filter(Boolean);
@@ -56,9 +98,9 @@ export async function analyzeWithGit(input: {
       binary: added === "-" || deleted === "-",
     });
   }
+  const lineBudget = { remaining: MAX_UNTRACKED_TOTAL_BYTES };
   for (const path of untracked.split("\0").filter(Boolean)) {
-    const content = await readFile(join(input.cwd, path), "utf8").catch(() => "");
-    files.push({ path, status: "A", additions: content ? content.split(/\r?\n/).length - 1 : 0, deletions: 0, binary: false });
+    files.push({ path, status: "A", additions: await untrackedLineCount(input.cwd, path, lineBudget), deletions: 0, binary: false });
   }
   const categories: Record<string, string[]> = {};
   for (const file of files) {

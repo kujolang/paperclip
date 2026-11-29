@@ -1,6 +1,6 @@
 import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
-import { access, mkdtemp, open, readFile, rm, writeFile } from "node:fs/promises";
+import { access, mkdtemp, open, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
@@ -11,6 +11,7 @@ import { parsePluginConfig } from "../src/config/schema.js";
 import { contextPackSchema } from "../src/features/context/schema.js";
 import { failureEvidenceSchema } from "../src/features/failure/schema.js";
 import { redactText, truncateMiddle } from "../src/features/failure/redact.js";
+import { analyzeWithGit } from "../src/features/review/git-fallback.js";
 import { reviewPackSchema } from "../src/features/review/schema.js";
 import { captureWorkspaceSnapshot, isSnapshotCurrent, validateGitRef } from "../src/paperclip/git.js";
 import { assertBoundedWorkspaceInputs } from "../src/paperclip/workspace-guard.js";
@@ -23,6 +24,21 @@ describe("hostile contract inputs", () => {
     "rejects hostile git ref %j",
     (ref) => expect(() => validateGitRef(ref)).toThrow(/Invalid git ref/),
   );
+
+  it.skipIf(process.platform === "win32")("counts regular Git fallback files and leaves linked files as metadata", async () => {
+    const root = await mkdtemp(join(tmpdir(), "kujo-git-fallback-"));
+    try {
+      await execFileAsync("git", ["init", "-q"], { cwd: root });
+      await execFileAsync("git", ["-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "--allow-empty", "-qm", "fixture"], { cwd: root });
+      await writeFile(join(root, "regular"), "one\ntwo\n");
+      await symlink("regular", join(root, "link"));
+      const output = await analyzeWithGit({ cwd: root, base: "HEAD" });
+      expect(output.files).toEqual(expect.arrayContaining([
+        expect.objectContaining({ path: "regular", additions: 2 }),
+        expect.objectContaining({ path: "link", additions: 0 }),
+      ]));
+    } finally { await rm(root, { recursive: true, force: true }); }
+  });
 
   it("rejects unknown configuration keys and non-finite limits", () => {
     expect(() => parsePluginConfig({ unexpected: true })).toThrow();
@@ -107,6 +123,19 @@ describe("process isolation, concurrency, and termination", () => {
     } finally {
       await rm(root, { recursive: true, force: true });
     }
+  });
+
+  it.skipIf(process.platform === "win32")("cleans owned descendants after normal exit", async () => {
+    const root = await mkdtemp(join(tmpdir(), "kujo-process-exit-test-"));
+    const marker = join(root, "descendant-finished");
+    const descendant = `setTimeout(() => require("node:fs").writeFileSync(${JSON.stringify(marker)}, "finished"), 700)`;
+    const parent = `require("node:child_process").spawn(process.execPath, ["-e", ${JSON.stringify(descendant)}], { stdio: "ignore" }).unref(); process.stdout.write("done");`;
+    try {
+      const result = await executeKujo(processInput(parent));
+      expect(result).toMatchObject({ exitCode: 0, stdout: "done" });
+      await new Promise(resolve => setTimeout(resolve, 900));
+      await expect(access(marker)).rejects.toMatchObject({ code: "ENOENT" });
+    } finally { await rm(root, { recursive: true, force: true }); }
   });
 
   it("runs concurrent bounded operations without mixing output", async () => {
