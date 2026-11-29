@@ -128,10 +128,16 @@ describe("process isolation, concurrency, and termination", () => {
   it.skipIf(process.platform === "win32")("cleans owned descendants after normal exit", async () => {
     const root = await mkdtemp(join(tmpdir(), "kujo-process-exit-test-"));
     const marker = join(root, "descendant-finished");
-    const descendant = `setTimeout(() => require("node:fs").writeFileSync(${JSON.stringify(marker)}, "finished"), 700)`;
-    const parent = `require("node:child_process").spawn(process.execPath, ["-e", ${JSON.stringify(descendant)}], { stdio: "ignore" }).unref(); process.stdout.write("done");`;
+    const parent = `
+      const { spawn } = require("node:child_process");
+      const descendant = "setTimeout(() => require('node:fs').writeFileSync(process.argv[1], 'finished'), 700)";
+      spawn(process.execPath, ["-e", descendant, process.argv[1]], { stdio: "ignore" }).unref();
+      process.stdout.write("done");
+    `;
+    const input = processInput(parent);
+    input.args.push(marker);
     try {
-      const result = await executeKujo(processInput(parent));
+      const result = await executeKujo(input);
       expect(result).toMatchObject({ exitCode: 0, stdout: "done" });
       await new Promise(resolve => setTimeout(resolve, 900));
       await expect(access(marker)).rejects.toMatchObject({ code: "ENOENT" });

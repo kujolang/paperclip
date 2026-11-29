@@ -19,6 +19,6 @@ The security-only scope included relevant filesystem and process resources, fail
 - `npm ci --ignore-scripts` passed. Baseline `npm run verify` reached Vitest, where some host timing fixtures exceeded fixed deadlines under local load.
 - Candidate `npm run typecheck` and `npm test -- --reporter=verbose tests/assurance.spec.ts tests/hardening.spec.ts` passed. The focused run covered 36 tests, including the new evidence, subprocess and Git guards.
 - Candidate `npm run components:verify`, `npm run supply-chain:verify`, `npm run build`, `npm run pack:verify`, `npm audit --json` and `git diff --check` passed. npm reported zero advisories.
-- The first full Node 24 candidate run was interrupted when local storage filled. The hosted verification matrix is the protected-branch gate for this change.
+- The first full Node 24 candidate run was interrupted when local storage filled. A clean `npm run verify` retry on Node 24.22.1 passed all gates, with 357 tests passing and two skips. The hosted verification matrix is the protected-branch gate for this change.
 
 No package release was run.
