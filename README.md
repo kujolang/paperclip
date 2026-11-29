@@ -297,7 +297,7 @@ The worker looks for Kujo in this order:
 Each child process receives an argument array with `shell: false`, a small environment,
 a canonical Paperclip workspace, a timeout, and output caps. Review and Context Pack
 commands are read-only. Failure Evidence records supplied text and never exposes a
-command runner.
+command runner. Assurance evidence is read under a shared retention budget across native output directories.
 
 Approved executions use a separate, bundled process supervisor. It retains the
 native timeout and stops ordinary owned processes if the plugin worker dies or

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Bound Muzzle and Workcell evidence before reading it and clean up remaining owned POSIX child processes after normal exit. Bound file reads and disable external diff and text converters in the Git review fallback.
+
 - Root Context Pack selection and reveal beneath the approved workspace, retain only copied paths, and verify snapshot freshness after reveal. Preserve a strict UTF-8 byte budget after redaction.
 - Collect bounded child output in one pass and avoid blocking on nonregular artifact or workflow ownership files.
 
