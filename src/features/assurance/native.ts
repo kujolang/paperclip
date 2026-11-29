@@ -1,6 +1,6 @@
 import { constants } from "node:fs";
 import { createHash } from "node:crypto";
-import { cp, lstat, mkdir, mkdtemp, rm, open, readdir, readFile, realpath, symlink, writeFile } from "node:fs/promises";
+import { cp, lstat, mkdir, mkdtemp, rm, open, opendir, readdir, readFile, realpath, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
 import { z } from "zod";
@@ -20,16 +20,23 @@ export function localTarget(value: string) {
 export type Artifact = { path: string; bytes: number; sha256: string; mediaType: string; encoding: "utf8" | "base64"; content: string };
 /** Read only regular files beneath a private output root, with explicit budgets.
  * Never truncate logs silently or follow browser/project-created symlinks. */
-export async function artifacts(root: string): Promise<Artifact[]> {
-  const result: Artifact[] = []; let charged = 0;
-  async function walk(directory: string, depth: number) {
+type ArtifactMount = { root: string; prefix?: string; skip?: string };
+
+export async function artifacts(root: string, mounts: ArtifactMount[] = []): Promise<Artifact[]> {
+  const result: Artifact[] = [];
+  let charged = 0;
+  let visited = 0;
+  async function walk(mount: ArtifactMount, directory: string, depth: number) {
     if (depth > 8) throw new Error("Artifact depth exceeds retention limit");
-    const entries = await readdir(directory, { withFileTypes: true }).catch(error => { if (error.code === "ENOENT") return []; throw error; });
-    if (entries.length > 100) throw new Error("Artifact inventory exceeds retention limit");
-    for (const entry of entries) {
-      if (entry.isSymbolicLink()) throw new Error("Artifact symlinks are forbidden");
+    const dir = await opendir(directory).catch(error => { if (error.code === "ENOENT") return null; throw error; });
+    if (!dir) return;
+    let entryCount = 0;
+    for await (const entry of dir) {
+      if (++entryCount > 100 || ++visited > 1_000) throw new Error("Artifact inventory exceeds retention limit");
       const filename = join(directory, entry.name);
-      if (entry.isDirectory()) { await walk(filename, depth + 1); continue; }
+      if (filename === mount.skip) continue;
+      if (entry.isSymbolicLink()) throw new Error("Artifact symlinks are forbidden");
+      if (entry.isDirectory()) { await walk(mount, filename, depth + 1); continue; }
       if (!entry.isFile()) throw new Error("Artifact must be a regular file");
       if (result.length >= 80) throw new Error("Artifact count exceeds retention limit");
       const file = await open(filename, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
@@ -43,13 +50,22 @@ export async function artifacts(root: string): Promise<Artifact[]> {
         const png = data.subarray(0, 8).equals(Buffer.from([137,80,78,71,13,10,26,10]));
         let content: string;
         if (png) content = data.toString("base64");
-        else { content = new TextDecoder("utf-8", { fatal: true }).decode(data); content = redactText(content.replaceAll(root, "<artifacts>")).text; }
-        result.push({ path: relative(root, filename), bytes: data.length, sha256: createHash("sha256").update(data).digest("hex"), mediaType: png ? "image/png" : "text/plain", encoding: png ? "base64" : "utf8", content });
+        else {
+          const text = new TextDecoder("utf-8", { fatal: true }).decode(data);
+          content = redactText(text.replaceAll(mount.root, "<artifacts>").replaceAll(root, "<artifacts>")).text;
+        }
+        result.push({ path: join(mount.prefix ?? "", relative(mount.root, filename)), bytes: data.length, sha256: createHash("sha256").update(data).digest("hex"), mediaType: png ? "image/png" : "text/plain", encoding: png ? "base64" : "utf8", content });
       } finally { await file.close(); }
     }
   }
-  if (await lstat(root).then(s => s.isSymbolicLink()).catch(() => false)) throw new Error("Artifact root symlink forbidden");
-  await walk(root, 0); return result;
+  for (const mount of [{ root }, ...mounts]) {
+    const stat = await lstat(mount.root).catch((error) => { if (error.code === "ENOENT") return null; throw error; });
+    if (!stat) continue;
+    if (stat.isSymbolicLink()) throw new Error("Artifact root symlink forbidden");
+    if (!stat.isDirectory()) throw new Error("Artifact root must be a directory");
+    await walk(mount, mount.root, mount.prefix ? 1 : 0);
+  }
+  return result.sort((a, b) => a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
 }
 type NativeAssurance = {component: unknown; preview: unknown; cleanup:()=>Promise<void>; invocation:{executable:string;cwd:string;args:string[];env:Record<string,string>};collect:()=>Promise<Artifact[]>};
 export async function nativeAssurance(input: { selection: Selection; directory: string; workspace: string; runtime: ResolvedRuntime; dockerHost: string | null }): Promise<NativeAssurance> {
@@ -137,21 +153,21 @@ export async function nativeAssurance(input: { selection: Selection; directory: 
   }
   return { component: contained ? { ...component, workcell: contained.component } : component, preview, cleanup: () => contained ? contained.cleanup() : selection.kind === "workcell" ? cleanupWorkcell(directory, input.dockerHost!, runtime) : Promise.resolve(), invocation: { executable: runtime.executable, cwd, args: ["run", "--isolated-imports", entry, "--", ...args], env },
     collect: async () => {
+      if (selection.kind === "packwrite") return artifacts(join(selection.target ? output : workspace, "agent"));
+      const mounts: ArtifactMount[] = [];
       if (selection.kind === "muzzle") {
-        for (const name of ["logs", "reports", "state"]) {
-          const source = join(workspace, ".muzzle", name);
-          if (await lstat(source).then(s => s.isDirectory() && !s.isSymbolicLink()).catch(() => false)) await cp(source, join(output, name), {
-            recursive: true, dereference: false,
-            // Muzzle's private execution snapshots may retain symlinks after an
-            // interruption. They are scratch inputs, not evidence artifacts.
-            // Preserve log/report/state evidence and keep rejecting its symlinks.
-            filter: (candidate) => name !== "state" || candidate !== join(source, "executions"),
-          });
+        const muzzle = join(workspace, ".muzzle");
+        const stat = await lstat(muzzle).catch(error => { if (error.code === "ENOENT") return null; throw error; });
+        if (stat && !stat.isDirectory()) throw new Error("Muzzle evidence root must be a real directory");
+        if (stat) {
+          for (const name of ["logs", "reports", "state"]) {
+            const root = join(muzzle, name);
+            mounts.push({ root, prefix: name, ...(name === "state" ? { skip: join(root, "executions") } : {}) });
+          }
         }
       }
-      if (contained) await cp(contained.output, join(output, "workcell"), { recursive: true, dereference: false });
-      if (selection.kind === "packwrite") return artifacts(join(selection.target ? output : workspace, "agent"));
-      return artifacts(output);
+      if (contained) mounts.push({ root: contained.output, prefix: "workcell" });
+      return artifacts(output, mounts);
     } };
 }
 

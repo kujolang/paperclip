@@ -34,6 +34,24 @@ describe("Assurance boundaries",()=>{
    await writeFile(join(root,"large"),"x".repeat(1000001));await expect(artifacts(root)).rejects.toThrow(/retention/);
   }finally{await rm(root,{recursive:true,force:true});}
  });
+ it("shares the retention budget across mounted evidence and skips execution scratch", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "kujo-artifact-mounts-"));
+  try {
+   const output = join(directory, "output");
+   const state = join(directory, "state");
+   const scratch = join(state, "executions");
+   await mkdir(output);
+   await mkdir(scratch, { recursive: true });
+   await writeFile(join(scratch, "discarded"), "scratch");
+   await writeFile(join(output, "report"), "report");
+   await writeFile(join(state, "record"), "record");
+   const mounts = [{ root: state, prefix: "state", skip: scratch }];
+   expect((await artifacts(output, mounts)).map(item => item.path)).toEqual(["report", join("state", "record")]);
+   await writeFile(join(output, "one"), "x".repeat(1_000_000));
+   await writeFile(join(state, "two"), "y".repeat(1_000_000));
+   await expect(artifacts(output, mounts)).rejects.toThrow(/bytes exceed retention limit/);
+  } finally { await rm(directory, { recursive: true, force: true }); }
+ });
  it("never trusts legacy, stale, missing, imported, failed or unapproved outcomes",()=>{
   const current={head:"abc",fingerprint:"a".repeat(64)};
   const record={state:"succeeded",approvedBy:"reviewer",request:{plan:{operation:"eval.run",sourceSnapshot:current}},result:{classification:"passed"}} as unknown as ExecutionRecord;

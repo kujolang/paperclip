@@ -683,4 +683,4 @@ claim. Use only an extracted archive produced and verified for the target commit
 
 ## Assurance operations
 
-The separate opt-in `assurance.run` adapter reuses this coordinator for Lens, Workcell, Muzzle and PackWrite. Its exact reviewed definition, source snapshot, component/runtime digests and storage/endpoint binding are immutable request inputs. See [the adapter contract and demonstration](ACCOUNTABILITY.md).
+The separate opt-in `assurance.run` adapter reuses this coordinator for Lens, Workcell, Muzzle and PackWrite. Its exact reviewed definition, source snapshot, component/runtime digests and storage/endpoint binding are immutable request inputs. Final evidence collection reads native output in place under a shared limit of 80 files and 2 MB. The collector skips Muzzle execution scratch. If evidence exceeds a limit, collection fails and the execution outcome remains unconfirmed. See [the adapter contract and demonstration](ACCOUNTABILITY.md).
