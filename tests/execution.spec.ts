@@ -203,6 +203,31 @@ describe("human-bound persistent execution foundation", () => {
     expect(await f.service.status(scope, record.id)).toMatchObject({ state: "rejected", diagnostic: "queue_starter_unverified" });
     expect(await readFile(f.marker, "utf8").catch(() => null)).toBeNull();
   });
+  it.each(["requesting run", "human confirmation"])("checks the %s again after preparing a queued invocation", async change => {
+    const f = await fixture();
+    const starter = { kind: "agent" as const, id: "requester", runId: "run" };
+    let currentRun = starter.runId;
+    f.h.ctx.issues.get = async (id, companyId) => ({
+      id, companyId, projectId: "project", assigneeAgentId: starter.id, checkoutRunId: currentRun,
+    } as Awaited<ReturnType<typeof f.h.ctx.issues.get>>);
+    const record = await prepared(f, { ...request, requester: starter });
+    const confirmation = f.approve();
+    await f.service.enqueue(scope, record.id, starter);
+    const materialize = vi.mocked(f.adapter.materialize).getMockImplementation()!;
+    vi.mocked(f.adapter.materialize).mockImplementation(async (...args) => {
+      const result = await materialize(...args);
+      if (change === "requesting run") currentRun = "reassigned";
+      else confirmation.status = "cancelled";
+      return result;
+    });
+
+    expect(await f.service.drainQueued()).toEqual({ attempted: 1, errors: 0 });
+    expect(await f.service.status(scope, record.id)).toMatchObject({
+      state: "stale", diagnostic: "execution_authority_changed",
+    });
+    await expect(access(f.marker)).rejects.toMatchObject({ code: "ENOENT" });
+  });
+
   it("executes a queued command for the still-current requesting agent", async () => {
     const f = await fixture(), starter = { kind: "agent" as const, id: "requester", runId: "run" };
     f.h.ctx.issues.get = async (id, companyId) => ({ id, companyId, projectId: "project", assigneeAgentId: starter.id, checkoutRunId: starter.runId } as Awaited<ReturnType<typeof f.h.ctx.issues.get>>);

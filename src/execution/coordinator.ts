@@ -142,11 +142,7 @@ export function createExecutionCoordinator(ctx: PluginContext, adapter: Executio
     return record;
   };
 
-  const authorize = async (rawScope: ExecutionScope, id: string) => {
-    if (closing) throw new Error("Execution coordinator is shutting down");
-    const scope = await requireScope(rawScope);
-    const record = await reconcile(scope, id);
-    if (record.state !== "pending") return { scope, record, approval: null };
+  const verifiedApproval = async (scope: ExecutionScope, record: ExecutionRecord) => {
     await requireScope(scope, record.request.plan);
     const cards = await ctx.issues.listInteractions(scope.issueId, scope.companyId);
     const matching = cards.filter((card) => card.id === record.interactionId);
@@ -155,7 +151,14 @@ export function createExecutionCoordinator(ctx: PluginContext, adapter: Executio
     if (card.status !== "accepted" || card.result?.outcome !== "accepted" || !card.resolvedByUserId || card.resolvedByAgentId || card.resolvedByRunId || card.acceptanceBlocker) throw new Error("A current human approval is required");
     const resolvedAt = new Date(card.resolvedAt ?? "").getTime();
     if (!Number.isFinite(resolvedAt) || resolvedAt < new Date(record.createdAt).getTime() || resolvedAt >= new Date(record.expiresAt).getTime()) throw new Error("Approval time is outside the request lifetime");
-    return { scope, record, approval: { id: card.id, approvedBy: card.resolvedByUserId, approvedAt: new Date(resolvedAt).toISOString() } };
+    return { id: card.id, approvedBy: card.resolvedByUserId, approvedAt: new Date(resolvedAt).toISOString() };
+  };
+  const authorize = async (rawScope: ExecutionScope, id: string) => {
+    if (closing) throw new Error("Execution coordinator is shutting down");
+    const scope = await requireScope(rawScope);
+    const record = await reconcile(scope, id);
+    if (record.state !== "pending") return { scope, record, approval: null };
+    return { scope, record, approval: await verifiedApproval(scope, record) };
   };
   const checkStarter = async (scope: ExecutionScope, record: ExecutionRecord, starter: ExecutionStarter) => {
     if (starter.kind === "human") return;
@@ -200,6 +203,15 @@ export function createExecutionCoordinator(ctx: PluginContext, adapter: Executio
       if (!materialized) {
         await ledger.finish(scope, id, ownerId, claimId, "stale", null, "approved_inputs_changed");
       } else {
+        // Preparation can outlast the issue assignment or host confirmation.
+        try {
+          if (record.startRequester) await checkStarter(scope, record, record.startRequester);
+          const currentApproval = await verifiedApproval(scope, record);
+          if (canonicalJson(currentApproval) !== canonicalJson(approval)) throw new Error("Execution approval changed");
+        } catch {
+          await ledger.finish(scope, id, ownerId, claimId, "stale", null, "execution_authority_changed");
+          return await current(scope, id);
+        }
         // Recheck persistent cancellation and owner lease immediately before
         // spawn; aborting before spawn must never launch a child.
         await monitor();

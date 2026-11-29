@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Recheck current issue assignment and human confirmation after preparing queued execution.
+
 - Resolve Windows process-tree cleanup through the absolute system utility and bound its runtime.
 
 - Bound Muzzle and Workcell evidence before reading it and clean up remaining owned POSIX child processes after normal exit. Bound file reads and disable external diff and text converters in the Git review fallback.

@@ -22,6 +22,7 @@ The plugin does not provide a sandbox. Only install it in a trusted Paperclip ho
 - Workspace scans reject individual files over 25 MB and repositories with more than 100,000 Git-visible files before a component starts.
 - Child processes use fixed entrypoints, argument arrays, `shell: false`, a small environment, timeouts, output limits, and whole-process-tree termination. Windows process-tree cleanup launches the absolute system utility with a bounded fallback.
 - Git runs without system or global configuration, hooks, external diff drivers, credential prompts, or file-system monitors. The Git review fallback counts untracked lines under a read budget and skips linked files.
+- Approved execution rechecks the current human confirmation and any queued agent starter after preparing inputs. Execution also checks cancellation, ownership and expiry before starting the process.
 - Component checksums are verified before execution. Native component runs use `--isolated-imports`, keeping module resolution out of the analyzed project in both VM and interpreter modes.
 - Context content is opt-in. Both selection and reveal read bounded regular files beneath the canonical workspace and reject symlinks at every path component. Reveal returns only approved paths and checks the current workspace snapshot before returning content.
 - Stored artifacts are isolated by company, validated on read, checked against their entity and workspace, and cleared on request. Assurance reads native evidence directly under one bounded inventory and rejects links and special files.
