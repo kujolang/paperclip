@@ -262,7 +262,7 @@ recommended agent sequence.
 | --- | --- |
 | Paperclip host | Minimum `2026.1012.0`; stable `2026.1117.0` tested in isolated authenticated hosts; see the [sweep results and limits](docs/COMPATIBILITY_SWEEP_2026_11_25.md) |
 | `@paperclipai/plugin-sdk` | `2026.1117.0` |
-| `@kujolang/kujo-runtime` | `1.8.1` |
+| `@kujolang/kujo-runtime` | `1.10.0` |
 | Node.js | `>=24.22.1 <25` or `>=26.12.1` |
 
 The npm package is `@kujolang/paperclip`. Its Paperclip manifest ID is

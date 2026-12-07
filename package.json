@@ -55,7 +55,7 @@
     "test:host:execution": "node scripts/acceptance/execution-host.mjs"
   },
   "dependencies": {
-    "@kujolang/kujo-runtime": "1.8.1",
+    "@kujolang/kujo-runtime": "1.10.0",
     "@paperclipai/plugin-sdk": "2026.1117.0",
     "ajv": "8.20.0",
     "ajv-formats": "3.0.1",
@@ -70,24 +70,24 @@
     }
   },
   "devDependencies": {
-    "@electric-sql/pglite": "0.5.10",
-    "@playwright/test": "1.64.1",
-    "@types/node": "26.6.5",
-    "@types/react": "19.3.0",
+    "@electric-sql/pglite": "0.6.1",
+    "@playwright/test": "1.65.1",
+    "@types/node": "26.6.11",
+    "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "esbuild": "0.28.2",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "rollup": "4.64.10",
+    "rollup": "4.69.0",
     "typescript": "7.0.2",
-    "vitest": "5.0.5"
+    "vitest": "5.1.2"
   },
   "publishConfig": {
     "access": "public",
     "provenance": true
   },
   "optionalDependencies": {
-    "axe-core": "4.11.4",
-    "playwright-core": "1.61.1"
+    "axe-core": "4.14.1",
+    "playwright-core": "1.65.1"
   }
 }

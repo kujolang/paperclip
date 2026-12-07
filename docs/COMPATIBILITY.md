@@ -7,7 +7,7 @@
 | Paperclip host | Minimum official npm `paperclipai@2026.1012.0`; tested stable `2026.1106.0` | Isolated authenticated host acceptance on Node 26.12.1; exact coverage and limits in the November 11 sweep report |
 | Paperclip SDK | Locked `2026.1106.0` and latest stable release | locked (legacy `minimum` job label) and latest |
 | Node.js | `>=24.22.1 <25` or `>=26.12.1` | SDK compatibility lanes both pin 24.22.1; their legacy required-status labels are not runtime versions |
-| Kujo runtime | bundled `1.8.1` | five native targets |
+| Kujo runtime | bundled `1.10.0`; minimum override `1.8.1` | five native targets |
 
 The plugin supports macOS arm64/x64, Linux arm64/x64, and Windows x64. CI runs the plugin suite across native targets. A separate compatibility job tests the locked and latest Paperclip SDK on patched Node 24.22.1. These SDK tests do not establish compatibility with a running host.
 
@@ -46,7 +46,7 @@ ChangeBucket is 1.1.0; PatchBrief is 1.0.1; CaseFile and Scent remain 1.0.0 with
 post-release source fixes identified by commit. A component version alone does
 not identify those fixes. No source is fetched at install or runtime.
 
-This cohort requires Kujo 1.8.1, the bundled and tested runtime. The existing
+This cohort requires Kujo 1.8.1 or later. The plugin bundles Kujo 1.10.0. The existing
 Review, Context and Failure Evidence schema version remains 1. New ChangeBucket
 v2 flags are not enabled implicitly.
 
