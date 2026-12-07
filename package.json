@@ -71,14 +71,14 @@
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.6.1",
-    "@playwright/test": "1.65.1",
+    "@playwright/test": "1.65.2",
     "@types/node": "26.6.11",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "esbuild": "0.28.2",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "rollup": "4.69.0",
+    "rollup": "4.70.0",
     "typescript": "7.0.2",
     "vitest": "5.1.2"
   },
