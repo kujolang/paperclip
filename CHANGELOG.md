@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Update the bundled Kujo runtime to 1.10.0, Playwright to 1.65.1, and the optional axe-core browser checker to 4.14.1.
+
 - Recheck current issue assignment and human confirmation after preparing queued execution.
 
 - Resolve Windows process-tree cleanup through the absolute system utility and bound its runtime.
