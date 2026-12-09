@@ -327,6 +327,11 @@ try {
   const status = async id => (await action("status", { id })).data;
   const accept = async (record, options = {}) => (await call(`/issues/${issueId}/interactions/${record.interactionId}/accept`, { method: "POST", body: {}, ...options })).data;
   if (process.env.KUJO_ACCEPTANCE_PACK === "job-scope") {
+    // Background company access is admitted only for explicitly configured
+    // companies. Match the normal admission pack's public configuration step.
+    await call("/plugins/kujolang.paperclip/config", { method: "POST", body: { companyId, configJson: {} } });
+    await waitUntil(async () => { try { return typeof (await action("scope-diagnostic")).data.invocationScopeDenied === "number"; } catch { return false; } });
+    checks.push("job-scope fixture company explicitly configured through the public administrator API");
     const { qualifyJobScope } = await import("./job-scope.mjs");
     await qualifyJobScope({ call, action, prepare, accept, status, checks, json, waitUntil });
   } else {
