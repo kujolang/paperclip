@@ -74,6 +74,7 @@ export async function qualifyProductionSource({ call, companyId, projectId, issu
   try {
     const run = (await call(`/agents/${agent.id}/heartbeat/invoke`, { method: "POST", status: 202, body: { reason: "source_qualification", idempotencyKey: `source-${agent.id}` } })).data;
     agentRunId = run.id;
+    await waitUntil(async () => (await call(`/heartbeat-runs/${agentRunId}`)).data.status === "running", 30_000);
     const issue = (await call(`/companies/${companyId}/issues`, { method: "POST", status: 201, body: { title: "Agent source qualification", projectId, status: "backlog" } })).data;
     await call(`/issues/${issue.id}/checkout`, { method: "POST", token, runId: run.id, body: { agentId: agent.id, expectedStatuses: ["backlog"] } });
     const tool = async parameters => (await call("/plugins/tools/execute", { method: "POST", token, runId: run.id, body: { tool: "kujolang.paperclip:manage-kujo-execution", parameters: { issueId: issue.id, ...parameters }, runContext: { companyId, projectId, agentId: agent.id, runId: run.id } } })).data.result;

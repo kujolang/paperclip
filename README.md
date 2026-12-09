@@ -18,6 +18,15 @@ You need Paperclip `2026.1012.0` or later and patched Node.js `24.22.1` (24.x) o
 npx paperclipai plugin install @kujolang/paperclip
 ```
 
+On Paperclip `2026.1202.0` and later, a new installation also needs a Kujo
+connection before agents can discover or call its tools. In the company's app
+gallery, select **Kujo — Reviewable Agent Work**, choose its no-sign-in connection,
+review the enabled tools and choose which agents receive access. **Off** and
+**Ask first** remain additional restrictions; plugin feature settings and execution
+approval still apply. Upgrading an existing pre-1202 installation preserves its
+agent access through a migrated company connection. Check that connection before
+changing permissions; reinstalling the plugin does not replace this access review.
+
 Restart Paperclip if it is already running, then open an issue. The Kujo workspace
 appears in the task view. You can also open the **Kujo** tab on project and issue
 detail pages where the host exposes detail tabs. Paperclip `2026.1117.0` does not

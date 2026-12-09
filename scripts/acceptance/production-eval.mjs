@@ -56,6 +56,7 @@ export async function qualifyProductionEvaluation({ call, companyId, projectId, 
   try {
     const run = (await call(`/agents/${agent.id}/heartbeat/invoke`, { method: "POST", status: 202, body: { reason: "production_eval_qualification", idempotencyKey: `eval-${agent.id}` } })).data;
     assert.ok(run.id); agentRunId = run.id;
+    await waitUntil(async () => (await call(`/heartbeat-runs/${agentRunId}`)).data.status === "running", 30_000);
     const agentIssue = (await call(`/companies/${companyId}/issues`, { method: "POST", status: 201, body: { title: "Agent Eval qualification", projectId, status: "backlog" } })).data;
     await call(`/issues/${agentIssue.id}/checkout`, { method: "POST", token, runId: run.id, body: { agentId: agent.id, expectedStatuses: ["backlog"] } });
     const tool = async parameters => (await call("/plugins/tools/execute", { method: "POST", token, runId: run.id, body: { tool: "kujolang.paperclip:manage-evaluation", parameters: { issueId: agentIssue.id, ...parameters }, runContext: { companyId, projectId, agentId: agent.id, runId: run.id } } })).data.result;

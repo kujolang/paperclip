@@ -148,6 +148,7 @@ async function observeHostVersion() {
   if (expected) assert.equal(health.version, expected, "Authenticated health must match the installed host");
   evidence.observedHostVersions ??= [];
   if (typeof health.version === "string" && !evidence.observedHostVersions.includes(health.version)) evidence.observedHostVersions.push(health.version);
+  return health.version;
 }
 try {
   await mkdir(join(fixture, "dist"), { recursive: true });
@@ -172,6 +173,7 @@ try {
   await symlink(join(repo, "examples"), join(fixture, "examples"), process.platform === "win32" ? "junction" : "dir");
   await symlink(join(repo, "node_modules"), join(fixture, "node_modules"), process.platform === "win32" ? "junction" : "dir");
   await writeFile(join(fixture, "package.json"), JSON.stringify({ name: "@kujolang/approval-acceptance-fixture", version: "0.0.0", private: true, type: "module",
+    optionalDependencies: JSON.parse(await readFile(join(repo, "package.json"), "utf8")).optionalDependencies,
     paperclipPlugin: { manifest: "./dist/manifest.js", worker: "./dist/worker.js" } }));
   for (const file of await readdir(join(repo, "migrations"))) if (file.endsWith(".sql")) await copyFile(join(repo, "migrations", file), join(fixture, "migrations", file));
   await build({ entryPoints: { worker: join(repo, production ? "src/worker.ts" : "tests/host/execution-worker.ts"), manifest: join(repo, production ? "src/manifest.ts" : "tests/host/execution-manifest.ts") }, outdir: join(fixture, "dist"), bundle: true, platform: "node", format: "esm", packages: "external" });
@@ -246,12 +248,33 @@ try {
     assert.ok(evidence.observedHostVersions.includes(npmHostPackage.version), "Target health must report its installed version");
     const retained = async () => (await call("/plugins/kujolang.paperclip/bridge/data", { method: "POST", body: { companyId, key: "detail", params: target } })).data;
     await waitUntil(async () => { try { return JSON.stringify(await retained()).includes(retainedId); } catch { return false; } }, 30_000);
+    const { ensureFixturePluginConnection } = await import("./plugin-connection.mjs");
+    const migratedConnection = await ensureFixturePluginConnection({ call, companyId, hostVersion: await observeHostVersion(), waitUntil, requireExisting: true });
+    if (migratedConnection.applicable) {
+      assert.equal(migratedConnection.connection.status, "active");
+      const installs = (await call(`/tool-connections/${migratedConnection.connection.id}/installs`)).data.installs;
+      assert.equal(installs.filter(install => install.targetType === "company" && install.targetId === companyId).length, 1);
+      evidence.hostConnectionMigration = { connectionId: migratedConnection.connection.id, existingConnectionPreserved: true, companyInstallCount: 1 };
+      checks.push("host migration creates the legacy plugin company connection without fixture activation or permission repair");
+    }
     await stop(); await start();
     await waitUntil(async () => { try { return JSON.stringify(await retained()).includes(retainedId); } catch { return false; } }, 30_000);
     evidence.hostUpgrade = { from: baselinePackage.version, to: npmHostPackage.version, offlineBackup: "pre-upgrade-db", evidenceRetained: true };
     checks.push("official host upgrade preserves company/project/issue identity, login session and plugin evidence through migrations and another restart");
   }
   if (production) {
+    // Use observed authenticated health for source and npm hosts alike. Never
+    // infer connection behavior from a missing endpoint or package directory.
+    const hostVersion = await observeHostVersion();
+    const { ensureFixturePluginConnection } = await import("./plugin-connection.mjs");
+    if (process.env.KUJO_ACCEPTANCE_PACK === "connections") {
+      assert.equal(Boolean(baselinePackage), false, "Fresh connection negatives and seeded migration use separate fixtures");
+      const { qualifyProductionConnections } = await import("./production-connections.mjs");
+      await qualifyProductionConnections({ call, companyId, projectId, root, node, hostVersion, checks, json, stop, start, waitUntil });
+    } else {
+      const connection = await ensureFixturePluginConnection({ call, companyId, hostVersion, waitUntil, allowCreate: !baselinePackage, requireExisting: Boolean(baselinePackage) });
+      if (connection.applicable) evidence.pluginConnection = { id: connection.connection.id, created: connection.created, scope: "disposable company" };
+    }
     if (process.env.KUJO_ACCEPTANCE_PACK === "events") {
       const { qualifyProductionEvents } = await import("./production-events.mjs");
       await qualifyProductionEvents({ call, companyId, projectId, issueId, root, checks, json, stop, start, waitUntil });
@@ -270,13 +293,13 @@ try {
     }
     if (browserQualification) {
       const { qualifyProductionUi } = await import("./production-ui.mjs");
-      await qualifyProductionUi({ call, companyId, projectId, issueId, root, base, cookie, checks });
+      await qualifyProductionUi({ call, companyId, projectId, issueId, root, base, cookie, checks, waitUntil });
     }
     if (!process.env.KUJO_ACCEPTANCE_PACK || process.env.KUJO_ACCEPTANCE_PACK === "core") {
       const { qualifyProductionCore } = await import("./production-core.mjs");
       await qualifyProductionCore({ call, companyId, projectId, issueId, root, node, checks, json, stop, start, waitUntil });
     }
-    if (!["core", "ui", "install", "accountability", "assurance", "events"].includes(process.env.KUJO_ACCEPTANCE_PACK)) {
+    if (!["core", "ui", "install", "accountability", "assurance", "events", "connections"].includes(process.env.KUJO_ACCEPTANCE_PACK)) {
     if (!["workflows", "knowledge"].includes(process.env.KUJO_ACCEPTANCE_PACK)) {
     const { qualifyProductionEvaluation } = await import("./production-eval.mjs");
     await qualifyProductionEvaluation({ call, companyId, projectId, issueId, userId, root, node, checks, json, stop, start, waitUntil });
@@ -478,6 +501,7 @@ try {
   evidence.status = "failed";
   // Error bodies may contain credentials; store only the assertion/operation message.
   evidence.failure = String(error.message).slice(0, 1000);
+  evidence.failureLocations = [...String(error.stack ?? "").matchAll(/scripts\/acceptance\/([a-z0-9-]+\.mjs:\d+:\d+)/g)].map(match => match[1]);
   process.exitCode = 1;
 } finally {
   try { await stop(); evidence.hostStopped = true; }
