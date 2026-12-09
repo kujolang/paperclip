@@ -198,6 +198,7 @@ async function runPack(name, target, baseline, image) {
   const extra = { TMPDIR: packTemp, KUJO_ACCEPTANCE_NPM_HOST: baselinePack ? baseline : target,
     ...(['admission', 'job-scope'].includes(selectedPack) ? { ...(selectedPack === 'job-scope' ? { KUJO_ACCEPTANCE_PACK: 'job-scope' } : {}) } : { KUJO_ACCEPTANCE_PRODUCTION: '1', KUJO_ACCEPTANCE_PACK: runTab ? 'ui' : quiescentHostJobs ? selectedPack.replace(/-quiescent$/, '') : selectedPack }),
     ...(quiescentHostJobs ? { KUJO_ACCEPTANCE_QUIESCENT_HOST_JOBS: '1' } : {}),
+    ...(selectedPack === 'assurance-quiescent' ? { KUJO_ACCEPTANCE_RUNTIME_AGENT_CREDENTIAL: '1' } : {}),
     ...(name === 'install' ? { KUJO_ACCEPTANCE_BASELINE_NPM_HOST: baseline } : {}),
     ...(runTab ? { KUJO_ACCEPTANCE_RUN_UI: '1' } : {}),
     ...(assurancePack ? { KUJO_ACCEPTANCE_ASSURANCE_MODE: 'full', KUJO_TEST_DOCKER_HOST: 'unix:///var/run/docker.sock', KUJO_TEST_IMAGE: image, KUJO_TEST_RUNLEDGER_ROOT: runledgerRoot } : {}),
@@ -244,7 +245,10 @@ async function runPack(name, target, baseline, image) {
   const workflow = await readOptional(join(root, 'workflow-journey-proof.json'));
   if (workflow) evidence.workflow = { jobObservationMode: workflow.jobObservationMode, productionBackgroundCompatibility: workflow.productionBackgroundCompatibility, scheduledObservations: workflow.scheduledObservations };
   const team = await readOptional(join(root, 'assurance-team.json'));
-  if (team) evidence.team = team.team.map(entry => ({ role: entry.role, state: entry.execution?.state, classification: entry.execution?.result?.classification }));
+  if (team) {
+    evidence.agentCredentialSource = team.credentialSource;
+    evidence.team = team.team.map(entry => ({ role: entry.role, credentialSource: entry.credentialSource, state: entry.execution?.state, classification: entry.execution?.result?.classification }));
+  }
   await json(`${name}.json`, evidence);
   if (safeToRemove) await rm(inside(runnerTemp, root), { recursive: true });
   summary.packs.push({ name, status, hostStopped: result.hostStopped });

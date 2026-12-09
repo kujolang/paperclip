@@ -28,6 +28,11 @@ export async function runQuiescentHostJob({call,job,waitUntil}) {
 // Real process-adapter agents execute the tools. The board harness provisions
 // native assignments and resolves human-only approvals; it never impersonates tools.
 export async function qualifyAssuranceTeam({call,companyId,projectId,root,node,base,cookie,config,checks,json,waitUntil,target,containers=true,quiescentHostJobs=false}) {
+ const runtimeCredentialValue=process.env.KUJO_ACCEPTANCE_RUNTIME_AGENT_CREDENTIAL??'0';
+ assert.ok(['0','1'].includes(runtimeCredentialValue),'Unsupported agent credential mode');
+ const runtimeAgentCredential=runtimeCredentialValue==='1';
+ assert.ok(!runtimeAgentCredential||quiescentHostJobs,'Runtime credential qualification requires the explicit quiescent diagnostic');
+ const credentialSource=runtimeAgentCredential?'host-run-token':'fixture-persistent-agent-key';
  const roles=containers?['lead','implementation','testing','review']:['lead','testing','review'],team=[],runs=[];
  const script=join(root,'assurance-agent.mjs');await cp(new URL('./assurance-agent.mjs',import.meta.url),script);
  const html='< !doctype html>'.replace(' ','')+'<html lang="en"><head><title>Task list</title></head><body><main><h1>Tasks</h1><label>Search<input type="search" oninput="document.querySelectorAll(\'li\').forEach(x=>x.hidden=!x.textContent.includes(this.value))"></label><ul><li>Implement search</li><li>Verify results</li></ul></main></body></html>';
@@ -53,7 +58,7 @@ export async function qualifyAssuranceTeam({call,companyId,projectId,root,node,b
   await call(`/issues/${issue.id}/checkout`,{method:'POST',token:key.token||key.key,runId:run.id,body:{agentId:agent.id,expectedStatuses:['backlog']}});
   const tool=role==='review'?'manage-evaluation':'manage-kujo-assurance';
   const parameters=role==='review'?{suite:'eval.json'}:{selection:role==='lead'?{kind:'packwrite',path:'agent'}:role==='implementation'?{kind:'workcell',path:'workcell.json'}:{kind:'lens',path:'browser.json',target}};
-  await writeFile(contextPath,JSON.stringify({base,token:key.token||key.key,runId:run.id,companyId,projectId,agentId:agent.id,issueId:issue.id,tool,parameters,quiescentHostJobs,ledgerSource:resolve(process.env.KUJO_TEST_RUNLEDGER_ROOT??'../runledger'),kujoBinary:resolveKujoBinary(),ledgerDirectory:join(root,`${role}-ledger`),workspace:join(root,'workspace'),...(role==='lead'?{delegations:team.slice(1).map(t=>({role:t.role,agentId:t.agentId}))}:{}),...(role==='implementation'?{implementation:{path:join(root,'workspace/index.html'),html}}:{})}),{mode:0o600});
+  await writeFile(contextPath,JSON.stringify({base,...(runtimeAgentCredential?{}:{token:key.token||key.key}),runtimeAgentCredential,runId:run.id,companyId,projectId,agentId:agent.id,issueId:issue.id,tool,parameters,quiescentHostJobs,ledgerSource:resolve(process.env.KUJO_TEST_RUNLEDGER_ROOT??'../runledger'),kujoBinary:resolveKujoBinary(),ledgerDirectory:join(root,`${role}-ledger`),workspace:join(root,'workspace'),...(role==='lead'?{delegations:team.slice(1).map(t=>({role:t.role,agentId:t.agentId}))}:{}),...(role==='implementation'?{implementation:{path:join(root,'workspace/index.html'),html}}:{})}),{mode:0o600});
   let exchange;await waitUntil(async()=>{try{exchange=JSON.parse(await readFile(exchangePath,'utf8'));}catch{return false;}if(exchange.phase==='failed')throw new Error(exchange.error);return exchange.phase==='approval-requested';},90000);
   let quiescentJob;
   if(quiescentHostJobs&&tool==='manage-kujo-assurance'){
@@ -75,7 +80,8 @@ export async function qualifyAssuranceTeam({call,companyId,projectId,root,node,b
   await waitUntil(async()=>{exchange=JSON.parse(await readFile(exchangePath,'utf8'));if(exchange.phase==='failed')throw new Error(exchange.error);return exchange.phase==='completed';},120000);
   assert.equal(exchange.result.result.classification,role==='lead'?'plan-valid':'passed',JSON.stringify({role,state:exchange.result.state,stdout:exchange.result.result?.stdout}));assert.equal(exchange.result.requester.id,agent.id);assert.equal(exchange.result.requester.runId,run.id);
   if(role==='lead')delegatedAssignments=exchange.delegated;
-  Object.assign(entry,{runId:run.id,execution:exchange.result,runledger:exchange.correlation});
+  assert.equal(exchange.credentialSource,credentialSource);
+  Object.assign(entry,{runId:run.id,credentialSource:exchange.credentialSource,execution:exchange.result,runledger:exchange.correlation});
   await waitUntil(async()=>{const observed=(await call(`/heartbeat-runs/${run.id}`)).data;return observed.status==='succeeded';},60000);
  }
  const policy={projectId,issueId:parent.id,mode:'human-approval',allowWaiver:false,checks:team.slice(1).map(t=>({issueId:t.issueId,kind:t.role==='implementation'?'workcell':t.role==='testing'?'lens':'eval',suite:t.role==='implementation'?'workcell.json':t.role==='testing'?'browser.json':'eval.json'}))};
@@ -86,7 +92,8 @@ export async function qualifyAssuranceTeam({call,companyId,projectId,root,node,b
  status=await action('kujo-acceptance',{operation:'status'});assert.equal(status.status,'passed');
  const delegation=await action('kujo-delegation');assert.equal(delegation.issues.length,roles.length);assert.ok(team.every(t=>delegation.issues.some(i=>i.id===t.issueId&&i.assigneeAgentId===t.agentId&&i.evidence.length)));
  const {captureAssuranceUi}=await import('./assurance-ui.mjs');await captureAssuranceUi({base,cookie,issueId:parent.id,root});
- await json('assurance-team.json',{schemaVersion:1,jobObservationMode:quiescentHostJobs?"quiescent-host-jobs-diagnostic":"concurrent-polling",producer:`${roles.length} real deterministic Paperclip process agents; ${containers?'container implementation':'pre-provided implementation fixture; container agent blocked'}; no LLM or invented usage`,parentIssueId:parent.id,team:team.map(({keyId,token,contextPath,exchangePath,...t})=>t),acceptance:status,delegation});
+ await json('assurance-team.json',{schemaVersion:1,credentialSource,jobObservationMode:quiescentHostJobs?"quiescent-host-jobs-diagnostic":"concurrent-polling",producer:`${roles.length} real deterministic Paperclip process agents; ${containers?'container implementation':'pre-provided implementation fixture; container agent blocked'}; no LLM or invented usage`,parentIssueId:parent.id,team:team.map(({keyId,token,contextPath,exchangePath,...t})=>t),acceptance:status,delegation});
+ checks.push(`Agent credential observation: ${credentialSource}; runtime mode verifies host agent/company/run environment identity and has no persistent-key fallback`);
  checks.push(`${roles.length} real process agents: native reportsTo/parentId/checkout/run attribution, PackWrite plan, ${containers?'Workcell implementation proof, ':''}Lens interaction, Eval review, child evidence aggregation and human approval`);
  return {parentIssueId:parent.id,acceptanceDigest:status.digest,team:team.map(({keyId,token,contextPath,exchangePath,...t})=>t)};
  }finally{for(const run of runs)await call(`/heartbeat-runs/${run}/cancel`,{method:'POST',body:{}}).catch(()=>{});for(const t of team)await call(`/agents/${t.agentId}/keys/${t.keyId}`,{method:'DELETE'});}

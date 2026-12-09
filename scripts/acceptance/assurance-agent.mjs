@@ -9,7 +9,15 @@ try {
 let context;
 for(let attempt=0;attempt<600;attempt++){try{context=JSON.parse(await readFile(contextPath,'utf8'));break;}catch{await delay(100);}}
 if(!context)throw new Error('Agent context deadline');
-const {base,token,runId,companyId,projectId,agentId,issueId,tool,parameters}=context;
+const {base,runId,companyId,projectId,agentId,issueId,tool,parameters}=context;
+let token=context.token;
+const credentialSource=context.runtimeAgentCredential?'host-run-token':'fixture-persistent-agent-key';
+if(context.runtimeAgentCredential){
+ token=process.env.PAPERCLIP_API_KEY;
+ if(typeof token!=='string'||!token.trim())throw new Error('Host-minted process credential is unavailable');
+ if(process.env.PAPERCLIP_AGENT_ID!==agentId||process.env.PAPERCLIP_COMPANY_ID!==companyId||process.env.PAPERCLIP_RUN_ID!==runId)throw new Error('Host process identity does not match the fixture run');
+ if(context.token!==undefined)throw new Error('Runtime credential fixture must not receive a fallback key');
+}
 async function invoke(parameters, selectedTool=tool){
  const response=await fetch(`${base}/api/plugins/tools/execute`,{method:'POST',headers:{Authorization:`Bearer ${token}`,'X-Paperclip-Run-Id':runId,'Content-Type':'application/json'},body:JSON.stringify({tool:`kujolang.paperclip:${selectedTool}`,parameters,runContext:{companyId,projectId,agentId,runId}}),signal:AbortSignal.timeout(45000)});
  if(!response.ok)throw new Error(`Agent tool HTTP ${response.status}`);
@@ -43,7 +51,7 @@ for(const assignment of context.delegations??[]){
  if(response.status!==201)throw new Error(`Native delegation HTTP ${response.status}`);
  const child=await response.json();delegated.push({role:assignment.role,id:child.id,assigneeAgentId:child.assigneeAgentId,parentId:child.parentId});
 }
-await writeFile(exchangePath,JSON.stringify({phase:'completed',result,correlation,delegated}),{mode:0o600});
+await writeFile(exchangePath,JSON.stringify({phase:'completed',credentialSource,result,correlation,delegated}),{mode:0o600});
 console.log(JSON.stringify({executionId:result.id,state:result.state,classification:result.result.classification}));
 
 // The native process run exits successfully after retaining its own evidence.
