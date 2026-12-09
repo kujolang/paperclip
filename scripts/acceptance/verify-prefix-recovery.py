@@ -59,6 +59,20 @@ def sha256(data):
     return hashlib.sha256(data).hexdigest()
 
 
+def require_empty_npm_tree(output, replica):
+    """npm 11.20 adds root resolution metadata even for an empty tree."""
+    tree = json.loads(output)
+    require(isinstance(tree, dict) and set(tree) <= {"resolved"}, "npm tree is not empty")
+    if "resolved" in tree:
+        resolved = tree["resolved"]
+        require(isinstance(resolved, str) and resolved.startswith("file:"), "Unexpected root resolution metadata")
+        # npm root-node resolved metadata is relative to the package parent.
+        # Normalize lexically first, matching npm's path.resolve semantics;
+        # macOS /var -> /private/var otherwise changes .. traversal.
+        target = Path(os.path.normpath(str(replica.parent / resolved[5:]))).resolve()
+        require(target == replica.resolve(), "Root resolution differs from disposable prefix")
+
+
 def read_contained(root, relative):
     """Read known small metadata without following child symlinks."""
     current = root
@@ -127,7 +141,10 @@ def verify(prefix, backup):
     # No command receives the real prefix or backup. Copy only validated files,
     # never an unknown tree; all package-manager writes remain disposable.
     with tempfile.TemporaryDirectory(prefix="paperclip-prefix-recovery-") as temporary:
-        root = Path(temporary)
+        # npm 11.20 compares the prefix spelling with its real cwd. On macOS,
+        # /var and /private/var aliases otherwise produce a phantom root link
+        # and an npm-ci "Missing: prefix@ from lock file" failure.
+        root = Path(temporary).resolve()
         replica, home, fixture = root / "prefix", root / "home", root / "fixture"
         replica.mkdir()
         for relative in sorted(DIRECTORIES):
@@ -162,7 +179,7 @@ def verify(prefix, backup):
 
         npm_args = [npm, "--prefix", str(replica)]
         safe_flags = ["--ignore-scripts", "--offline", "--no-audit", "--no-fund"]
-        require(json.loads(run(npm_args + ["ls", "--all", "--json"], "empty-npm-ls")) == {}, "Initial tree is not empty")
+        require_empty_npm_tree(run(npm_args + ["ls", "--all", "--json"], "empty-npm-ls"), replica)
         run(npm_args + ["ci"] + safe_flags, "offline-npm-ci")
         run(npm_args + ["install", "--install-links", str(fixture)] + safe_flags, "local-fixture-install")
         value = run([node, "-e", 'console.log(JSON.stringify(require("paperclip-prefix-recovery-probe")))'], "node-resolution")
@@ -170,7 +187,7 @@ def verify(prefix, backup):
         value = run([str(replica / "node_modules/.bin/paperclip-prefix-recovery-probe")], "bin-resolution")
         require(value.strip() == "recovery-probe-ok", "Fixture executable returned an unexpected value")
         run(npm_args + ["uninstall", "paperclip-prefix-recovery-probe"] + safe_flags, "local-fixture-uninstall")
-        require(json.loads(run(npm_args + ["ls", "--all", "--json"], "empty-npm-ls-after-uninstall")) == {}, "Final tree is not empty")
+        require_empty_npm_tree(run(npm_args + ["ls", "--all", "--json"], "empty-npm-ls-after-uninstall"), replica)
         require(not json.loads((replica / "package.json").read_text()).get("dependencies"), "Fixture dependency remains")
         require(not any(json.loads((replica / "package-lock.json").read_text())["packages"]), "Fixture lock entry remains")
     require(prefix_inventory(prefix) == before, "Global prefix changed during verification")

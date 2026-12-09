@@ -26,6 +26,9 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts
       - run: npm run verify
+      - name: Check prefix recovery verifier contracts
+        if: runner.os != 'Windows'
+        run: python3 scripts/acceptance/test-prefix-recovery.py
 
   browser-ui:
     runs-on: ubuntu-24.04
