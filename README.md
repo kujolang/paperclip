@@ -28,6 +28,11 @@ An independently tested host repair is available in a fork branch; see
 [run-tab repair and prefix recovery](docs/RUN_TAB_RECOVERY_2026_11_12.md).
 It has not been released upstream or deployed to an existing host.
 
+The [December 9 compatibility sweep](docs/COMPATIBILITY_SWEEP_2026_12_09.md)
+tested latest stable Paperclip `2026.1207.0`. Its concurrent job RPC company-scope
+regression blocks upgrade qualification, and the run-tab outlet remains missing.
+The integration retains the `2026.1117.0` SDK pin.
+
 The npm package includes the right Kujo runtime for macOS arm64/x64, Linux arm64/x64,
 and Windows x64. You do not need a separate Kujo install or Kujo API key. Installation
 does not run `preinstall`, `install`, or `postinstall` scripts. Configured runtime
