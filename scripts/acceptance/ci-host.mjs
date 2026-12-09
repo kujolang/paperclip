@@ -4,6 +4,7 @@ import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { access, lstat, mkdir, mkdtemp, readFile, readdir, realpath, rm, symlink, writeFile } from 'node:fs/promises';
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
+import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
 assert.equal(process.platform, 'linux', 'Use the isolated Ubuntu CI runner');
@@ -104,10 +105,25 @@ async function installHost(name, version) {
   const install = packages => checked('npm', ['install', '--prefix', prefix, '--ignore-scripts', '--omit=optional', '--no-audit', '--no-fund', '--save-exact', ...packages], { timeout: 600_000 });
   await install([`paperclipai@${version}`]);
   stage = `${name}:inspect-installed-versions`;
-  const readPackage = async name => JSON.parse(await readFile(join(prefix, 'node_modules', name, 'package.json'), 'utf8'));
-  const server = await readPackage('@paperclipai/server');
+  const serverRoot = join(prefix, 'node_modules/@paperclipai/server');
+  const serverRequire = createRequire(join(serverRoot, 'dist/index.js'));
+  // Follow the server's actual Node search order, including nested dependencies.
+  // Read metadata directly: package.json is not necessarily an exported subpath.
+  const readPackage = async name => {
+    for (const modules of serverRequire.resolve.paths(name) ?? []) {
+      const candidate = join(modules, name, 'package.json');
+      const path = relative(prefix, candidate);
+      if (path === '..' || path.startsWith('../') || isAbsolute(path)) continue;
+      const found = await readOptional(candidate);
+      if (found) { assert.equal(found.name, name); return found; }
+    }
+    throw Object.assign(new Error('Required host dependency metadata is missing'), { code: 'MODULE_NOT_FOUND' });
+  };
+  const server = JSON.parse(await readFile(join(serverRoot, 'package.json'), 'utf8'));
   assert.equal(server.version, version, 'CLI and server must match the requested official release');
-  const esbuild = await readPackage('esbuild');
+  // The published server bundles esbuild's JS and declares its native binary
+  // directly; there need not be an installed esbuild/package.json at any level.
+  const esbuildVersion = server.optionalDependencies['@esbuild/linux-x64'];
   const sharp = await readPackage('sharp');
   const postgres = await readPackage('embedded-postgres');
   assert.equal(postgres.version, '18.1.0-beta.16', 'Review PostgreSQL native pin after an upstream platform change');
@@ -117,12 +133,12 @@ async function installHost(name, version) {
     assert.match(pin, /^\d+\.\d+\.\d+$/);
     return `${name}@${pin}`;
   });
-  assert.match(esbuild.version, /^\d+\.\d+\.\d+$/);
+  assert.match(esbuildVersion, /^\d+\.\d+\.\d+$/);
   stage = `${name}:install-platform-dependencies`;
-  await install(['@embedded-postgres/linux-x64@18.1.0-beta.16', `@esbuild/linux-x64@${esbuild.version}`, ...optional]);
+  await install(['@embedded-postgres/linux-x64@18.1.0-beta.16', `@esbuild/linux-x64@${esbuildVersion}`, ...optional]);
   stage = `${name}:hydrate-postgres-and-check-executable`;
   await hydratePostgres(prefix);
-  summary.hosts[name] = { version: server.version, nativePackages: ['@embedded-postgres/linux-x64@18.1.0-beta.16', `@esbuild/linux-x64@${esbuild.version}`, ...optional] };
+  summary.hosts[name] = { version: server.version, nativePackages: ['@embedded-postgres/linux-x64@18.1.0-beta.16', `@esbuild/linux-x64@${esbuildVersion}`, ...optional] };
   return prefix;
 }
 async function readOptional(path) {
