@@ -192,14 +192,15 @@ async function runPack(name, target, baseline, image) {
   const baselinePack = name.startsWith('baseline-');
   const selectedPack = baselinePack ? name.slice(9) : name;
   const assurancePack = ['assurance', 'assurance-quiescent'].includes(selectedPack);
-  const quiescentHostJobs = selectedPack === 'assurance-quiescent';
+  const quiescentHostJobs = ['assurance-quiescent', 'workflows-quiescent'].includes(selectedPack);
   if (assurancePack) assert.ok(runledgerRoot, 'Pinned RunLedger test producer unavailable');
   const runTab = selectedPack === 'run-tab';
   const extra = { TMPDIR: packTemp, KUJO_ACCEPTANCE_NPM_HOST: baselinePack ? baseline : target,
-    ...(['admission', 'job-scope'].includes(selectedPack) ? { ...(selectedPack === 'job-scope' ? { KUJO_ACCEPTANCE_PACK: 'job-scope' } : {}) } : { KUJO_ACCEPTANCE_PRODUCTION: '1', KUJO_ACCEPTANCE_PACK: runTab ? 'ui' : quiescentHostJobs ? 'assurance' : selectedPack }),
+    ...(['admission', 'job-scope'].includes(selectedPack) ? { ...(selectedPack === 'job-scope' ? { KUJO_ACCEPTANCE_PACK: 'job-scope' } : {}) } : { KUJO_ACCEPTANCE_PRODUCTION: '1', KUJO_ACCEPTANCE_PACK: runTab ? 'ui' : quiescentHostJobs ? selectedPack.replace(/-quiescent$/, '') : selectedPack }),
+    ...(quiescentHostJobs ? { KUJO_ACCEPTANCE_QUIESCENT_HOST_JOBS: '1' } : {}),
     ...(name === 'install' ? { KUJO_ACCEPTANCE_BASELINE_NPM_HOST: baseline } : {}),
     ...(runTab ? { KUJO_ACCEPTANCE_RUN_UI: '1' } : {}),
-    ...(assurancePack ? { KUJO_ACCEPTANCE_ASSURANCE_MODE: 'full', KUJO_TEST_DOCKER_HOST: 'unix:///var/run/docker.sock', KUJO_TEST_IMAGE: image, KUJO_TEST_RUNLEDGER_ROOT: runledgerRoot, ...(quiescentHostJobs ? { KUJO_ACCEPTANCE_QUIESCENT_HOST_JOBS: '1' } : {}) } : {}),
+    ...(assurancePack ? { KUJO_ACCEPTANCE_ASSURANCE_MODE: 'full', KUJO_TEST_DOCKER_HOST: 'unix:///var/run/docker.sock', KUJO_TEST_IMAGE: image, KUJO_TEST_RUNLEDGER_ROOT: runledgerRoot } : {}),
   };
   // No fixture deletion or subsequent pack is safe until this exact harness
   // writes its shutdown acknowledgement, including early launch failures.
@@ -228,7 +229,7 @@ async function runPack(name, target, baseline, image) {
   const httpComparison = /unexpected HTTP status/.test(result.failure ?? '') ? result.failure.match(/\b([1-5]\d{2}) !== ([1-5]\d{2})\b/) : null;
   const evidence = { name, status, exitCode: processResult.code, timedOut: processResult.timedOut,
     rescuedContainers,
-    ...(assurancePack ? { jobObservationMode: quiescentHostJobs ? "quiescent-host-jobs-diagnostic" : "concurrent-polling", productionBackgroundCompatibility: quiescentHostJobs ? "not-qualified" : "see-pack-outcome" } : {}),
+    ...((assurancePack || quiescentHostJobs) ? { jobObservationMode: quiescentHostJobs ? "quiescent-host-jobs-diagnostic" : "concurrent-polling", productionBackgroundCompatibility: quiescentHostJobs ? "not-qualified" : "see-pack-outcome" } : {}),
     hostPackage: result.hostPackage, pluginCommit: result.pluginCommit, uiIndexSha256: result.uiIndexSha256,
     observedHostVersions: result.observedHostVersions, checks: result.checks,
     hostStopped: result.hostStopped, startedAt: result.startedAt, finishedAt: result.finishedAt,
@@ -240,6 +241,8 @@ async function runPack(name, target, baseline, image) {
   const assurance = await readOptional(join(root, 'assurance.json'));
   if (assurance) evidence.assurance = { mode: assurance.mode, jobObservationMode: assurance.jobObservationMode, productionBackgroundCompatibility: assurance.productionBackgroundCompatibility, status: assurance.status,
     records: assurance.records.map(({ kind, label, result }) => ({ kind, label, state: result.state, classification: result.result?.classification, history: result.history?.status })) };
+  const workflow = await readOptional(join(root, 'workflow-journey-proof.json'));
+  if (workflow) evidence.workflow = { jobObservationMode: workflow.jobObservationMode, productionBackgroundCompatibility: workflow.productionBackgroundCompatibility, scheduledObservations: workflow.scheduledObservations };
   const team = await readOptional(join(root, 'assurance-team.json'));
   if (team) evidence.team = team.team.map(entry => ({ role: entry.role, state: entry.execution?.state, classification: entry.execution?.result?.classification }));
   await json(`${name}.json`, evidence);
