@@ -6,7 +6,7 @@
 
 - Preserve global-prefix recovery verification with npm 11.20 root metadata and canonical temporary paths; the real prefix remains read-only.
 
-- Pin the Paperclip SDK to stable 2026.1207.0. Document company tool activation introduced in 1202 and exercise agent connection permissions and migration preservation. Add disposable Linux live-host qualification, including Docker-backed assurance, to pull requests and manual CI runs.
+- Prepare the Paperclip SDK2026.1207.0 upgrade candidate; deployment remains blocked by a matched-host queued-job regression. Document company tool activation introduced in1202 and exercise agent connection permissions and migration preservation. Add disposable Linux live-host qualification, controlled invocation-scope comparison and Docker-backed assurance to pull requests and manual CI runs.
 
 - Update the bundled Kujo runtime to 1.10.0, Playwright to 1.65.1, and the optional axe-core browser checker to 4.14.1.
 
