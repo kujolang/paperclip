@@ -2,6 +2,12 @@ name: Paperclip live host qualification
 
 on:
   workflow_dispatch:
+    inputs:
+      packs:
+        description: "Comma-separated supported packs; empty runs the full matrix"
+        required: false
+        default: ""
+        type: string
   pull_request:
     paths:
       - package.json
@@ -30,6 +36,8 @@ jobs:
       - run: npm run build
       - run: npx --no-install playwright install --with-deps chromium
       - run: node scripts/acceptance/ci-host.mjs
+        env:
+          KUJO_HOST_PACKS: ${{ inputs.packs }}
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

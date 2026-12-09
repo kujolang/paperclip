@@ -1,5 +1,6 @@
 /** Disposable Linux qualification. Upload only this wrapper's whitelisted summaries. */
 import assert from 'node:assert/strict';
+import { HOST_PACKS, selectHostPacks } from './host-pack-selection.mjs';
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { access, lstat, mkdir, mkdtemp, readFile, readdir, realpath, rm, symlink, writeFile } from 'node:fs/promises';
@@ -17,6 +18,7 @@ const targetVersion = manifest.dependencies['@paperclipai/plugin-sdk'];
 const baselineVersion = '2026.1117.0';
 assert.match(targetVersion, /^\d{4}\.\d+\.\d+$/);
 assert.notEqual(targetVersion, baselineVersion, 'Migration rehearsal must cross releases');
+const selection = selectHostPacks(process.env.KUJO_HOST_PACKS);
 const owned = await mkdtemp(join(runnerTemp, 'kujo-host-ci-'));
 const output = join(runnerTemp, 'kujo-host-evidence');
 await mkdir(output, { recursive: true, mode: 0o700 });
@@ -29,7 +31,7 @@ const env = {
 // Playwright was installed into the runner's default cache before HOME isolation.
 const browserCache = join(process.env.HOME, '.cache/ms-playwright');
 env.PLAYWRIGHT_BROWSERS_PATH = browserCache;
-const summary = { schemaVersion: 1, baselineVersion, targetVersion, hosts: {}, packs: [], cleanup: {} };
+const summary = { schemaVersion: 1, baselineVersion, targetVersion, selection: { mode: selection.full ? "full" : "subset", selectedPacks: selection.selected, expectedPackCount: selection.selected.length, fullPackCount: HOST_PACKS.length }, hosts: {}, packs: [], cleanup: {} };
 let runledgerRoot;
 let active;
 let stage = 'initialization';
@@ -261,7 +263,7 @@ try {
     await checked('docker', [...docker, 'tag', image, imageTag]);
     summary.containerImage = image;
   } catch (error) { summary.containerSetup = { status: 'failed', diagnostic: diagnostic(error) }; }
-  for (const name of ['job-scope', 'baseline-job-scope', 'admission', 'baseline-admission', 'baseline-workflows', 'baseline-assurance', 'core', 'broad', 'accountability', 'events', 'connections', 'install', 'ui', 'run-tab', 'assurance']) {
+  for (const name of selection.selected) {
     if (interrupted || !safeToRemove) {
       summary.packs.push({ name, status: 'blocked', category: interrupted ? 'interrupted' : 'prior-owned-host-shutdown-unconfirmed' });
       continue;
@@ -284,7 +286,7 @@ finally {
   }
   summary.cleanup.hostFixtures = safeToRemove && !interrupted;
   if (summary.cleanup.hostFixtures) await rm(inside(runnerTemp, owned), { recursive: true });
-  summary.status = !interrupted && summary.packs.length === 15 && summary.packs.every(pack => ['passed', 'blocked'].includes(pack.status)) && summary.cleanup.hostFixtures && summary.cleanup.imageTag !== false ? 'qualified-with-recorded-outcomes' : 'failed';
+  summary.status = !interrupted && summary.packs.length === selection.selected.length && summary.packs.every(pack => ['passed', 'blocked'].includes(pack.status)) && summary.cleanup.hostFixtures && summary.cleanup.imageTag !== false ? (selection.full ? 'qualified-with-recorded-outcomes' : 'selected-packs-qualified-with-recorded-outcomes') : 'failed';
   await json('summary.json', summary);
   if (summary.status === 'failed') process.exitCode = 1;
 }
