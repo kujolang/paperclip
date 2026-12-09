@@ -31,43 +31,22 @@
     "recoveryBackupMetadataHashesVerified": 3,
     "quarantinedPackageManifestsVerified": 13,
     "quarantinedBinLinksVerified": 2,
-    "checks": [
-      {
-        "check": "empty-npm-ls",
-        "exitCode": 0
-      },
-      {
-        "check": "offline-npm-ci",
-        "exitCode": 0
-      },
-      {
-        "check": "local-fixture-install",
-        "exitCode": 0
-      },
-      {
-        "check": "node-resolution",
-        "exitCode": 0
-      },
-      {
-        "check": "bin-resolution",
-        "exitCode": 0
-      },
-      {
-        "check": "local-fixture-uninstall",
-        "exitCode": 0
-      },
-      {
-        "check": "empty-npm-ls-after-uninstall",
-        "exitCode": 0
-      }
-    ],
     "metadataSha256": {
       "package.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
       "package-lock.json": "24e6624d0b098816131651c0cdd596a3f8562d444450ec5ee6d11ecdde72b324",
       "node_modules/.package-lock.json": "3554885ac9319bde071c3133a225faee7361494aac2ba7af77c4490b3fa247cd"
     },
     "historicalByteExactRestoration": "Unverifiable without authentic pre-probe metadata and inventory; backup beforeSha256 values are post-probe/pre-recovery.",
-    "repairRequired": false
+    "repairRequired": false,
+    "checksPassed": [
+      "empty-npm-ls",
+      "offline-npm-ci",
+      "local-fixture-install",
+      "node-resolution",
+      "bin-resolution",
+      "local-fixture-uninstall",
+      "empty-npm-ls-after-uninstall"
+    ]
   },
   "independentPrefixRecovery": {
     "observedAt": "2026-12-09T14:18:11.417083+00:00",
@@ -77,43 +56,22 @@
     "recoveryBackupMetadataHashesVerified": 3,
     "quarantinedPackageManifestsVerified": 13,
     "quarantinedBinLinksVerified": 2,
-    "checks": [
-      {
-        "check": "empty-npm-ls",
-        "exitCode": 0
-      },
-      {
-        "check": "offline-npm-ci",
-        "exitCode": 0
-      },
-      {
-        "check": "local-fixture-install",
-        "exitCode": 0
-      },
-      {
-        "check": "node-resolution",
-        "exitCode": 0
-      },
-      {
-        "check": "bin-resolution",
-        "exitCode": 0
-      },
-      {
-        "check": "local-fixture-uninstall",
-        "exitCode": 0
-      },
-      {
-        "check": "empty-npm-ls-after-uninstall",
-        "exitCode": 0
-      }
-    ],
     "metadataSha256": {
       "package.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
       "package-lock.json": "24e6624d0b098816131651c0cdd596a3f8562d444450ec5ee6d11ecdde72b324",
       "node_modules/.package-lock.json": "3554885ac9319bde071c3133a225faee7361494aac2ba7af77c4490b3fa247cd"
     },
     "historicalByteExactRestoration": "Unverifiable without authentic pre-probe metadata and inventory; backup beforeSha256 values are post-probe/pre-recovery.",
-    "repairRequired": false
+    "repairRequired": false,
+    "checksPassed": [
+      "empty-npm-ls",
+      "offline-npm-ci",
+      "local-fixture-install",
+      "node-resolution",
+      "bin-resolution",
+      "local-fixture-uninstall",
+      "empty-npm-ls-after-uninstall"
+    ]
   },
   "remoteChecks": {
     "head": "90b3d0699bff37685545ae7346bf293d98fa13e2",
@@ -139,29 +97,8 @@
       "runId": 48322462354,
       "url": "https://github.com/kujolang/paperclip/actions/runs/48322462354",
       "summary": {
-        "schemaVersion": 1,
         "baselineVersion": "2026.1117.0",
         "targetVersion": "2026.1207.0",
-        "hosts": {
-          "target": {
-            "version": "2026.1207.0",
-            "nativePackages": [
-              "@embedded-postgres/linux-x64@18.1.0-beta.16",
-              "@esbuild/linux-x64@0.28.2",
-              "@img/sharp-linux-x64@0.35.6",
-              "@img/sharp-libvips-linux-x64@1.3.5"
-            ]
-          },
-          "baseline": {
-            "version": "2026.1117.0",
-            "nativePackages": [
-              "@embedded-postgres/linux-x64@18.1.0-beta.16",
-              "@esbuild/linux-x64@0.28.2",
-              "@img/sharp-linux-x64@0.35.6",
-              "@img/sharp-libvips-linux-x64@1.3.5"
-            ]
-          }
-        },
         "packs": [
           {
             "name": "admission",
@@ -218,7 +155,6 @@
           "imageTag": true,
           "hostFixtures": true
         },
-        "containerImage": "sha256:30ecbe1509090b38ef3260f3609d64d8261230464eaa4d235901db496e9647fb",
         "status": "failed"
       },
       "packs": [
@@ -229,10 +165,6 @@
             "2026.1207.0"
           ],
           "hostStopped": true,
-          "failureLocations": [
-            "execution-host.mjs:142:9",
-            "execution-host.mjs:471:3"
-          ],
           "failureSha256": "ca67be8c5e3e76a779d3e0dc36c27a60bf70d846c235ec94a507742765ee388e"
         },
         {
@@ -242,11 +174,6 @@
             "2026.1207.0"
           ],
           "hostStopped": true,
-          "failureLocations": [
-            "production-assurance.mjs:40:10",
-            "production-assurance.mjs:42:53",
-            "execution-host.mjs:284:7"
-          ],
           "failureSha256": "808e2f929722a32723cb4d751846d495571a39d43ca586fd495039b84124a9e1"
         },
         {
@@ -256,10 +183,6 @@
             "2026.1207.0"
           ],
           "hostStopped": true,
-          "failureLocations": [
-            "production-workflows.mjs:27:10",
-            "execution-host.mjs:315:7"
-          ],
           "failureSha256": "b2df710cf7d3f8314e63f4065e683e8aea324200b23fda13cba856cacfe1177a"
         },
         {
@@ -269,12 +192,6 @@
             "2026.1207.0"
           ],
           "hostStopped": true,
-          "failureLocations": [
-            "execution-host.mjs:81:10",
-            "production-connections.mjs:29:46",
-            "production-connections.mjs:58:24",
-            "execution-host.mjs:273:7"
-          ],
           "failureSha256": "781b0eaa3f50ab177e2903433b18341c86b5ef9fbda902b7ad9d0e6d35a5be32"
         },
         {
@@ -284,41 +201,29 @@
             "2026.1207.0"
           ],
           "hostStopped": true,
-          "failureLocations": [
-            "production-ui.mjs:77:78",
-            "execution-host.mjs:296:7"
-          ],
           "failureSha256": "d499fad88ddeaf966c4c75a8d7d58cc705788009a05578064ddac458a89502ab"
         }
-      ]
+      ],
+      "artifactSha256": {
+        "accountability.json": "1ebd36507d113bf78c959614148759a12acc40b377959d18128bbf3e442565ee",
+        "admission.json": "5740712abf6f560ce5e30472c97545c511a722fd3c2e6f31840dad202a929452",
+        "assurance.json": "dc84d7cd3597f7d5bd671e6085cafc9b0bfd209dfe26b58cc4554a41afb5aee3",
+        "broad.json": "e72c71add96b8c2c8c97b3173da7ce93387984d19335c74784b77e3f4357c5a4",
+        "connections.json": "d7a3c29338da86062e9cde09b98e5099901adec22cdb33fee7ffa3abbf8c4dd1",
+        "core.json": "ca5459314f1188d1dafeb5389f2bf4e3f3d6a965575b99d13da68a2318012f96",
+        "events.json": "7d643bb73b1bd5a7f78cab0b49dd400bda9dc4482122f6634fa63efa06208a5e",
+        "install.json": "19f5db19191c201a0c0224f9228893145837343ef8a6ae5cfd96b0d44a8f32c4",
+        "run-tab.json": "45fcac8963a403b770ad4bbf87fdf59e0f55e0d4bc4db5c789393ff318b26360",
+        "summary.json": "b91448ac0a84172dd8a4ce4a9e35c5278565b583ea896b03578757ffa15298d3",
+        "ui.json": "f3ac4c3cb919f776550aba59017016dd80a6e664e80d22c36f7115931f3c7c9b"
+      }
     },
     {
       "runId": 48325734998,
       "url": "https://github.com/kujolang/paperclip/actions/runs/48325734998",
       "summary": {
-        "schemaVersion": 1,
         "baselineVersion": "2026.1117.0",
         "targetVersion": "2026.1207.0",
-        "hosts": {
-          "target": {
-            "version": "2026.1207.0",
-            "nativePackages": [
-              "@embedded-postgres/linux-x64@18.1.0-beta.16",
-              "@esbuild/linux-x64@0.28.2",
-              "@img/sharp-linux-x64@0.35.6",
-              "@img/sharp-libvips-linux-x64@1.3.5"
-            ]
-          },
-          "baseline": {
-            "version": "2026.1117.0",
-            "nativePackages": [
-              "@embedded-postgres/linux-x64@18.1.0-beta.16",
-              "@esbuild/linux-x64@0.28.2",
-              "@img/sharp-linux-x64@0.35.6",
-              "@img/sharp-libvips-linux-x64@1.3.5"
-            ]
-          }
-        },
         "packs": [
           {
             "name": "admission",
@@ -375,7 +280,6 @@
           "imageTag": true,
           "hostFixtures": true
         },
-        "containerImage": "sha256:30ecbe1509090b38ef3260f3609d64d8261230464eaa4d235901db496e9647fb",
         "status": "failed"
       },
       "packs": [
@@ -391,10 +295,6 @@
             "state": "pending",
             "hasResult": false
           },
-          "failureLocations": [
-            "execution-host.mjs:142:9",
-            "execution-host.mjs:474:5"
-          ],
           "failureSha256": "ca67be8c5e3e76a779d3e0dc36c27a60bf70d846c235ec94a507742765ee388e"
         },
         {
@@ -414,12 +314,6 @@
             "stderrBytes": 0,
             "artifactCount": 0
           },
-          "failureLocations": [
-            "execution-host.mjs:142:9",
-            "production-assurance.mjs:41:3",
-            "production-assurance.mjs:62:23",
-            "execution-host.mjs:284:7"
-          ],
           "failureSha256": "ca67be8c5e3e76a779d3e0dc36c27a60bf70d846c235ec94a507742765ee388e"
         },
         {
@@ -430,11 +324,6 @@
           ],
           "hostStopped": true,
           "safeDiagnostic": {},
-          "failureLocations": [
-            "execution-host.mjs:142:9",
-            "production-workflows.mjs:34:3",
-            "execution-host.mjs:315:7"
-          ],
           "failureSha256": "ca67be8c5e3e76a779d3e0dc36c27a60bf70d846c235ec94a507742765ee388e"
         },
         {
@@ -445,41 +334,29 @@
           ],
           "hostStopped": true,
           "safeDiagnostic": {},
-          "failureLocations": [
-            "production-ui.mjs:77:78",
-            "execution-host.mjs:296:7"
-          ],
           "failureSha256": "d499fad88ddeaf966c4c75a8d7d58cc705788009a05578064ddac458a89502ab"
         }
-      ]
+      ],
+      "artifactSha256": {
+        "accountability.json": "bbd198d1c17187d7b8535e9da0e452b33ae91d3cb10443dbcadae03b7e90da0d",
+        "admission.json": "35a9718b0066c10f5d873f459ad3776ca101d464ff5b3c805ba6aeaeea10c49f",
+        "assurance.json": "07ce2732cbe96928e73871a7ca48a2f654ec5027e76523d6fedcebc7d194a0d0",
+        "broad.json": "956509c2c89dacdf584e54b5d09ad895e1c5b0b5b104894c8a865c42b86d3f45",
+        "connections.json": "8a123af6fb147f3e88f9916ffbdbd8c82e25cf31e6f8d578417536bad6411f31",
+        "core.json": "6bcad749c652fef4d15c076ad4a975a48a61c322cab98effdd79118444172d1e",
+        "events.json": "062d6ff347f07205612c4bcf1cc5a31c94f552d63101e61c54b35d098dac7399",
+        "install.json": "434a4eb96b40996618fe2c897c0ba57cbc5b635e8061a70984ad92cd07dd59f3",
+        "run-tab.json": "c578794bbce7e4f76c22f768b01f13899dd770f80fc69490c9a5fefebfe66ecc",
+        "summary.json": "f34f64929ec41fc0076193d8b313faf4eab7661b7a580b5cf6214cb765e7946e",
+        "ui.json": "83219a0d98042be3811baa680c589ffc6d2816a6257c043e4f0b91b91ecd3d37"
+      }
     },
     {
       "runId": 48330086010,
       "url": "https://github.com/kujolang/paperclip/actions/runs/48330086010",
       "summary": {
-        "schemaVersion": 1,
         "baselineVersion": "2026.1117.0",
         "targetVersion": "2026.1207.0",
-        "hosts": {
-          "target": {
-            "version": "2026.1207.0",
-            "nativePackages": [
-              "@embedded-postgres/linux-x64@18.1.0-beta.16",
-              "@esbuild/linux-x64@0.28.2",
-              "@img/sharp-linux-x64@0.35.6",
-              "@img/sharp-libvips-linux-x64@1.3.5"
-            ]
-          },
-          "baseline": {
-            "version": "2026.1117.0",
-            "nativePackages": [
-              "@embedded-postgres/linux-x64@18.1.0-beta.16",
-              "@esbuild/linux-x64@0.28.2",
-              "@img/sharp-linux-x64@0.35.6",
-              "@img/sharp-libvips-linux-x64@1.3.5"
-            ]
-          }
-        },
         "packs": [
           {
             "name": "admission",
@@ -546,7 +423,6 @@
           "imageTag": true,
           "hostFixtures": true
         },
-        "containerImage": "sha256:30ecbe1509090b38ef3260f3609d64d8261230464eaa4d235901db496e9647fb",
         "status": "failed"
       },
       "packs": [
@@ -571,10 +447,6 @@
             "state": "pending",
             "hasResult": false
           },
-          "failureLocations": [
-            "execution-host.mjs:143:9",
-            "execution-host.mjs:475:5"
-          ],
           "failureSha256": "ca67be8c5e3e76a779d3e0dc36c27a60bf70d846c235ec94a507742765ee388e"
         },
         {
@@ -603,12 +475,6 @@
             "stderrBytes": 0,
             "artifactCount": 0
           },
-          "failureLocations": [
-            "execution-host.mjs:143:9",
-            "production-assurance.mjs:42:3",
-            "production-assurance.mjs:61:2",
-            "execution-host.mjs:285:7"
-          ],
           "failureSha256": "ca67be8c5e3e76a779d3e0dc36c27a60bf70d846c235ec94a507742765ee388e"
         },
         {
@@ -633,11 +499,6 @@
             "diagnostic": "execution_outcome_unconfirmed",
             "hasResult": false
           },
-          "failureLocations": [
-            "production-workflows.mjs:30:19",
-            "production-workflows.mjs:41:9",
-            "execution-host.mjs:316:7"
-          ],
           "failureSha256": "3d191fdc8463ac5a9724a16071fe8454bc61dfe7d92c23d45d0373363ce5d0e6"
         },
         {
@@ -648,50 +509,32 @@
           ],
           "hostStopped": true,
           "safeDiagnostic": {},
-          "failureLocations": [
-            "production-ui.mjs:77:78",
-            "execution-host.mjs:297:7"
-          ],
           "failureSha256": "d499fad88ddeaf966c4c75a8d7d58cc705788009a05578064ddac458a89502ab"
         }
-      ]
+      ],
+      "artifactSha256": {
+        "accountability.json": "8bd7cca997ecb83435acd7d0d40a033a1244085864855fe4fcc6dd7778b59ac4",
+        "admission.json": "47bba47180dabbe1d49f7ec9490b4518c6228eb3a0f9c0d7835d3d35eb7fdd95",
+        "assurance.json": "b87e4444bfcbbaad2a442a61f47e5b53139136edb7923a78fbd04e0a61a66873",
+        "baseline-admission.json": "79fb985670ddc2e228ea45463a6f3ed93db7fa1707b7a530717a25bd24153cc8",
+        "baseline-workflows.json": "e113ff4981bd69b940e16c353a35ad9af58bc57a921e73eb7d90c98d1ec9b724",
+        "broad.json": "9e23462586a2815913ea8b9398dccf288df99d4327d3a437e9b49e7af142abda",
+        "connections.json": "fcb048a7d32c0be44eb325e5f90f12926c35ab31e499a2cffb6b0d20ffe5eef1",
+        "core.json": "7f0a0ead19e76ff11afe5664bfaeb8e0c5b6876805f28bb427cb2a9b2f72d3fb",
+        "events.json": "5dd2c40e285d879512d8a0d20503635c44415b43834c7c991870ea3d20efbb48",
+        "install.json": "9c5eee5019c8629809ddd161a5721a811e92045b35187c8f9685b4da000549ce",
+        "run-tab.json": "660957d6c99b0ae3e6b03b622768b8c60e3335e99fe0cfdb21e693f6972649b0",
+        "summary.json": "285ba63fad4ca172c19630eff6b99580f07ce812b9df985f3ca418e79c3147d8",
+        "ui.json": "964278d81f2ad7975c8e66d4eadf53e14b0441dcbf06cc1fd504eb54c55caef0"
+      }
     }
   ],
   "independentKnowledge": {
     "runId": 48337376225,
     "head": "374cbd3675d3d32e2a14d484468ba72f6d3b7cc3",
     "summary": {
-      "schemaVersion": 1,
       "baselineVersion": "2026.1117.0",
       "targetVersion": "2026.1207.0",
-      "selection": {
-        "mode": "subset",
-        "selectedPacks": [
-          "knowledge"
-        ],
-        "expectedPackCount": 1,
-        "fullPackCount": 16
-      },
-      "hosts": {
-        "target": {
-          "version": "2026.1207.0",
-          "nativePackages": [
-            "@embedded-postgres/linux-x64@18.1.0-beta.16",
-            "@esbuild/linux-x64@0.28.2",
-            "@img/sharp-linux-x64@0.35.6",
-            "@img/sharp-libvips-linux-x64@1.3.5"
-          ]
-        },
-        "baseline": {
-          "version": "2026.1117.0",
-          "nativePackages": [
-            "@embedded-postgres/linux-x64@18.1.0-beta.16",
-            "@esbuild/linux-x64@0.28.2",
-            "@img/sharp-linux-x64@0.35.6",
-            "@img/sharp-libvips-linux-x64@1.3.5"
-          ]
-        }
-      },
       "packs": [
         {
           "name": "knowledge",
@@ -703,15 +546,6 @@
         "imageTag": true,
         "hostFixtures": true
       },
-      "testDependencies": {
-        "runledger": {
-          "repository": "https://github.com/kujolang/runledger.git",
-          "commit": "349fa4b9a34e6b46f5c62337211484a3b364332b",
-          "entrySha256": "a8bd71847bc4583d8c80fd1f4701a59e582d4ac4b2b13eb26cbb9db3ecf9bed6",
-          "mode": "CI-only source; ledger writes use separate fixture directories"
-        }
-      },
-      "containerImage": "sha256:30ecbe1509090b38ef3260f3609d64d8261230464eaa4d235901db496e9647fb",
       "status": "selected-packs-qualified-with-recorded-outcomes"
     },
     "result": {
@@ -729,15 +563,12 @@
       "observedHostVersions": [
         "2026.1207.0"
       ],
-      "checks": [
-        "fresh authenticated instance and local worker installation",
-        "knowledge fresh host migration, explicit selection, native cited query and bounded evidence export",
-        "private knowledge index and native cited queries survive full authenticated host/database restart",
-        "knowledge detects changed sources, preserves failed replacement, isolates tenants and permits disabled cleanup"
-      ],
       "hostStopped": true,
-      "startedAt": "2026-12-09T15:33:46.320Z",
-      "finishedAt": "2026-12-09T15:34:03.664Z"
+      "checksCompleted": 4
+    },
+    "artifactSha256": {
+      "knowledge.json": "26f2d2ff13b81af0d8d7ee63f229352280c7495b2d7309a99073aba5c38ad512",
+      "summary.json": "e16a9fb9fe5297f408877b6ef2897644c7c77b5589e1043ee63daa025a2e2719"
     }
   },
   "maintenance": {
@@ -758,37 +589,8 @@
     "runId": 48338112073,
     "head": "d5019b48542b9bea3005182879fb0954a998f2f1",
     "summary": {
-      "schemaVersion": 1,
       "baselineVersion": "2026.1117.0",
       "targetVersion": "2026.1207.0",
-      "selection": {
-        "mode": "subset",
-        "selectedPacks": [
-          "assurance-quiescent"
-        ],
-        "expectedPackCount": 1,
-        "fullPackCount": 17
-      },
-      "hosts": {
-        "target": {
-          "version": "2026.1207.0",
-          "nativePackages": [
-            "@embedded-postgres/linux-x64@18.1.0-beta.16",
-            "@esbuild/linux-x64@0.28.2",
-            "@img/sharp-linux-x64@0.35.6",
-            "@img/sharp-libvips-linux-x64@1.3.5"
-          ]
-        },
-        "baseline": {
-          "version": "2026.1117.0",
-          "nativePackages": [
-            "@embedded-postgres/linux-x64@18.1.0-beta.16",
-            "@esbuild/linux-x64@0.28.2",
-            "@img/sharp-linux-x64@0.35.6",
-            "@img/sharp-libvips-linux-x64@1.3.5"
-          ]
-        }
-      },
       "packs": [
         {
           "name": "assurance-quiescent",
@@ -800,15 +602,6 @@
         "imageTag": true,
         "hostFixtures": true
       },
-      "testDependencies": {
-        "runledger": {
-          "repository": "https://github.com/kujolang/runledger.git",
-          "commit": "349fa4b9a34e6b46f5c62337211484a3b364332b",
-          "entrySha256": "a8bd71847bc4583d8c80fd1f4701a59e582d4ac4b2b13eb26cbb9db3ecf9bed6",
-          "mode": "CI-only source; ledger writes use separate fixture directories"
-        }
-      },
-      "containerImage": "sha256:30ecbe1509090b38ef3260f3609d64d8261230464eaa4d235901db496e9647fb",
       "status": "selected-packs-qualified-with-recorded-outcomes"
     },
     "result": {
@@ -829,22 +622,7 @@
       "observedHostVersions": [
         "2026.1207.0"
       ],
-      "checks": [
-        "fresh authenticated instance and local worker installation",
-        "Assurance job observation: quiescent-host-jobs-diagnostic; excludes concurrent plugin status polling; does not qualify production background compatibility",
-        "Native packwrite fixture plan: plan-valid with retained history",
-        "Native muzzle fixture workflow: passed with retained history",
-        "Native muzzle fixture failed-workflow: failed with retained history",
-        "Native workcell fixture contained-check: passed with retained history",
-        "Native lens fixture intentional-browser-failure: failed with retained history",
-        "Native lens fixture corrected-browser: passed with retained history",
-        "4 real process agents: native reportsTo/parentId/checkout/run attribution, PackWrite plan, Workcell implementation proof, Lens interaction, Eval review, child evidence aggregation and human approval",
-        "Native delegated evidence: 52 actual issues across bounded 50/2 API and browser pages, no omissions/duplicates, stale cursor rejected after membership change",
-        "Real authenticated Paperclip: PackWrite, Muzzle, Workcell, Lens fail/corrected pass, stale acceptance, explicit native human waiver, cancellation, metadata import, delegation and restart persistence"
-      ],
       "hostStopped": true,
-      "startedAt": "2026-12-09T15:37:44.948Z",
-      "finishedAt": "2026-12-09T15:39:03.364Z",
       "assurance": {
         "mode": "full",
         "jobObservationMode": "quiescent-host-jobs-diagnostic",
@@ -916,36 +694,20 @@
           "state": "succeeded",
           "classification": "passed"
         }
-      ]
+      ],
+      "checksCompleted": 11
+    },
+    "artifactSha256": {
+      "assurance-quiescent.json": "9aea6a709eabbebedb037a01aa4538d9012b42ab751b4564fa5ba6498b3db50a",
+      "summary.json": "ecf9e760e8c8e7878b804419aaf156f48e2421106afa3a2273a62a6efca25a90"
     }
   },
   "independentFullComparison": {
     "runId": 48336003920,
     "head": "c4af66325fb19693922904189469605020ef8b19",
     "summary": {
-      "schemaVersion": 1,
       "baselineVersion": "2026.1117.0",
       "targetVersion": "2026.1207.0",
-      "hosts": {
-        "target": {
-          "version": "2026.1207.0",
-          "nativePackages": [
-            "@embedded-postgres/linux-x64@18.1.0-beta.16",
-            "@esbuild/linux-x64@0.28.2",
-            "@img/sharp-linux-x64@0.35.6",
-            "@img/sharp-libvips-linux-x64@1.3.5"
-          ]
-        },
-        "baseline": {
-          "version": "2026.1117.0",
-          "nativePackages": [
-            "@embedded-postgres/linux-x64@18.1.0-beta.16",
-            "@esbuild/linux-x64@0.28.2",
-            "@img/sharp-linux-x64@0.35.6",
-            "@img/sharp-libvips-linux-x64@1.3.5"
-          ]
-        }
-      },
       "packs": [
         {
           "name": "job-scope",
@@ -1027,15 +789,6 @@
         "imageTag": true,
         "hostFixtures": true
       },
-      "testDependencies": {
-        "runledger": {
-          "repository": "https://github.com/kujolang/runledger.git",
-          "commit": "349fa4b9a34e6b46f5c62337211484a3b364332b",
-          "entrySha256": "a8bd71847bc4583d8c80fd1f4701a59e582d4ac4b2b13eb26cbb9db3ecf9bed6",
-          "mode": "CI-only source; ledger writes use separate fixture directories"
-        }
-      },
-      "containerImage": "sha256:30ecbe1509090b38ef3260f3609d64d8261230464eaa4d235901db496e9647fb",
       "status": "failed"
     },
     "packs": [
@@ -1054,13 +807,8 @@
         "observedHostVersions": [
           "2026.1207.0"
         ],
-        "checks": [
-          "fresh authenticated instance and local worker installation",
-          "accountability: four real host agents with hierarchy and parent-child assignments import distinct native RunLedger failed/corrected records with host attribution; forged identities rejected; all eight records survive full host/database restart"
-        ],
         "hostStopped": true,
-        "startedAt": "2026-12-09T15:40:05.817Z",
-        "finishedAt": "2026-12-09T15:40:37.523Z"
+        "checksCompleted": 2
       },
       {
         "name": "admission",
@@ -1077,26 +825,7 @@
         "observedHostVersions": [
           "2026.1207.0"
         ],
-        "checks": [
-          "fresh authenticated instance and local worker installation",
-          "duplicate prepare reconciles one card; unauthenticated and unapproved start denied",
-          "authenticated nonmember cannot approve or start another company's request",
-          "agent with real host run attribution cannot accept human-only card or forge board identity",
-          "cross-company status, start and cancel denied even for shared administrator",
-          "host-recorded board acceptance authorizes native Kujo; terminal replay immutable",
-          "host-approved canonical Eval retains native pass/fail receipts without replay",
-          "company-configured host workspace capture, review preview and approved native execution",
-          "changed host inputs invalidate approval; disabled execution still permits scoped cancellation",
-          "late acceptance cannot undo durable cancellation",
-          "concurrent worker cancellation stops running native fixture and remains final",
-          "abrupt authenticated worker crash stops native heartbeat before its deadline; lost observation remains uncertain and cannot replay",
-          "non-purge reinstall preserves plugin identity, pending approval and terminal receipt",
-          "full authenticated host/database restart preserves session, pending card, cancellation and terminal result",
-          "queued start intent and scheduled job registration survive full host/database restart"
-        ],
         "hostStopped": true,
-        "startedAt": "2026-12-09T15:28:04.607Z",
-        "finishedAt": "2026-12-09T15:29:17.647Z",
         "safeDiagnostic": {
           "triggerReturnedRun": true,
           "jobDiagnosticStatus": "observed",
@@ -1111,13 +840,8 @@
           "state": "pending",
           "hasResult": false
         },
-        "failureLocations": [
-          "execution-host.mjs:143:9",
-          "execution-host.mjs:479:5"
-        ],
         "failureSha256": "ca67be8c5e3e76a779d3e0dc36c27a60bf70d846c235ec94a507742765ee388e",
-        "failureCategory": "harness-assertion-or-operation",
-        "lastCompletedCheck": "queued start intent and scheduled job registration survive full host/database restart"
+        "checksCompleted": 15
       },
       {
         "name": "assurance",
@@ -1135,12 +859,7 @@
         "observedHostVersions": [
           "2026.1207.0"
         ],
-        "checks": [
-          "fresh authenticated instance and local worker installation"
-        ],
         "hostStopped": true,
-        "startedAt": "2026-12-09T15:43:31.208Z",
-        "finishedAt": "2026-12-09T15:45:47.460Z",
         "safeDiagnostic": {
           "triggerReturnedRun": true,
           "jobDiagnosticStatus": "observed",
@@ -1160,15 +879,8 @@
           "stderrBytes": 0,
           "artifactCount": 0
         },
-        "failureLocations": [
-          "execution-host.mjs:143:9",
-          "production-assurance.mjs:42:3",
-          "production-assurance.mjs:61:2",
-          "execution-host.mjs:285:7"
-        ],
         "failureSha256": "ca67be8c5e3e76a779d3e0dc36c27a60bf70d846c235ec94a507742765ee388e",
-        "failureCategory": "harness-assertion-or-operation",
-        "lastCompletedCheck": "fresh authenticated instance and local worker installation"
+        "checksCompleted": 1
       },
       {
         "name": "baseline-admission",
@@ -1185,29 +897,8 @@
         "observedHostVersions": [
           "2026.1117.0"
         ],
-        "checks": [
-          "fresh authenticated instance and local worker installation",
-          "duplicate prepare reconciles one card; unauthenticated and unapproved start denied",
-          "authenticated nonmember cannot approve or start another company's request",
-          "agent with real host run attribution cannot accept human-only card or forge board identity",
-          "cross-company status, start and cancel denied even for shared administrator",
-          "host-recorded board acceptance authorizes native Kujo; terminal replay immutable",
-          "host-approved canonical Eval retains native pass/fail receipts without replay",
-          "company-configured host workspace capture, review preview and approved native execution",
-          "changed host inputs invalidate approval; disabled execution still permits scoped cancellation",
-          "late acceptance cannot undo durable cancellation",
-          "concurrent worker cancellation stops running native fixture and remains final",
-          "abrupt authenticated worker crash stops native heartbeat before its deadline; lost observation remains uncertain and cannot replay",
-          "non-purge reinstall preserves plugin identity, pending approval and terminal receipt",
-          "full authenticated host/database restart preserves session, pending card, cancellation and terminal result",
-          "queued start intent and scheduled job registration survive full host/database restart",
-          "explicit authenticated queue survives host/database restart; independent host job executes with fresh company scope and skips cancelled work",
-          "real PostgreSQL enforces twenty active request slots and releases cancelled capacity",
-          "real PostgreSQL admits two running owners and keeps a third approved request pending"
-        ],
         "hostStopped": true,
-        "startedAt": "2026-12-09T15:29:17.833Z",
-        "finishedAt": "2026-12-09T15:30:21.596Z"
+        "checksCompleted": 18
       },
       {
         "name": "baseline-assurance",
@@ -1225,21 +916,7 @@
         "observedHostVersions": [
           "2026.1117.0"
         ],
-        "checks": [
-          "fresh authenticated instance and local worker installation",
-          "Native packwrite fixture plan: plan-valid with retained history",
-          "Native muzzle fixture workflow: passed with retained history",
-          "Native muzzle fixture failed-workflow: failed with retained history",
-          "Native workcell fixture contained-check: passed with retained history",
-          "Native lens fixture intentional-browser-failure: failed with retained history",
-          "Native lens fixture corrected-browser: passed with retained history",
-          "4 real process agents: native reportsTo/parentId/checkout/run attribution, PackWrite plan, Workcell implementation proof, Lens interaction, Eval review, child evidence aggregation and human approval",
-          "Native delegated evidence: 52 actual issues across bounded 50/2 API and browser pages, no omissions/duplicates, stale cursor rejected after membership change",
-          "Real authenticated Paperclip: PackWrite, Muzzle, Workcell, Lens fail/corrected pass, stale acceptance, explicit native human waiver, cancellation, metadata import, delegation and restart persistence"
-        ],
         "hostStopped": true,
-        "startedAt": "2026-12-09T15:33:13.686Z",
-        "finishedAt": "2026-12-09T15:34:29.472Z",
         "assurance": {
           "mode": "full",
           "status": "passed",
@@ -1309,7 +986,8 @@
             "state": "succeeded",
             "classification": "passed"
           }
-        ]
+        ],
+        "checksCompleted": 10
       },
       {
         "name": "baseline-job-scope",
@@ -1326,20 +1004,10 @@
         "observedHostVersions": [
           "2026.1117.0"
         ],
-        "checks": [
-          "fresh authenticated instance and local worker installation"
-        ],
         "hostStopped": true,
-        "startedAt": "2026-12-09T15:27:49.924Z",
-        "finishedAt": "2026-12-09T15:28:04.426Z",
         "safeDiagnostic": {},
-        "failureLocations": [
-          "job-scope.mjs:23:10",
-          "execution-host.mjs:331:5"
-        ],
         "failureSha256": "f9eca9b05e2fdb476af5be82ea07df62c06d7a92a44a63480894f5b4dd98bad4",
-        "failureCategory": "harness-assertion-or-operation",
-        "lastCompletedCheck": "fresh authenticated instance and local worker installation"
+        "checksCompleted": 1
       },
       {
         "name": "baseline-workflows",
@@ -1356,17 +1024,8 @@
         "observedHostVersions": [
           "2026.1117.0"
         ],
-        "checks": [
-          "fresh authenticated instance and local worker installation",
-          "Dispatch rejects unapproved start, reconciles duplicate preparation and retains explicit human-approved queued intent",
-          "Dispatch host job registration survives full host/database restart",
-          "workflow linked history exports preserve canonical receipts without raw commands; disabled recovery and cancellation remain available and foreign tenant reads fail",
-          "production workflow job executes a projectless human-approved start after full host/database restart; native checkpoint requires a separate exact-revision human confirmation and explicit queued decision",
-          "completed workflow and canonical host receipt survive another restart; cancelled pending start does not execute"
-        ],
         "hostStopped": true,
-        "startedAt": "2026-12-09T15:30:21.784Z",
-        "finishedAt": "2026-12-09T15:33:13.513Z"
+        "checksCompleted": 6
       },
       {
         "name": "broad",
@@ -1383,37 +1042,8 @@
         "observedHostVersions": [
           "2026.1207.0"
         ],
-        "checks": [
-          "fresh authenticated instance and local worker installation",
-          "production handlers require settings, authenticated human identity and exact approval; duplicate preparation reconciles",
-          "production worker runs approved native Eval and retains immutable public receipt without ownership secrets",
-          "production handler rejects changed approval and preserves canonical failed checks",
-          "disabled production execution retains bounded recovery metadata and cancellation only",
-          "agent history list/read enforce assigned issue and export the verified parent plan with native outcome",
-          "authenticated agent tool binds real checkout/run, cannot self-approve, and executes only after board approval",
-          "production success and failure receipts survive full authenticated host/database restart",
-          "production receipt access rejects a different tenant even for the shared board administrator",
-          "restarted native Evidence history supports parent-linked export, comparison, explicit attachment and tenant isolation",
-          "explicit history clearing survives status/detail reconciliation without rerunning or losing the independent execution outcome",
-          "production package inspection uses canonical declarations, preserves input bytes and retains scoped exportable evidence",
-          "package evidence survives full authenticated host/database restart",
-          "package inspection enforces tenant ownership and company profile admission",
-          "native script, fixture-agent and pinned API/MCP starter previews respect company profiles and preserve the project workspace",
-          "source run requires separate settings and human-only approval, deduplicates requests and executes a frozen copy with retained host receipts",
-          "native test-file and fixture commands retain observed output; changed source invalidates earlier approval",
-          "source preparation failure retains a safe stage/code, null native result and no replay after source restoration",
-          "source receipts and parent-linked history survive authenticated host/database restart; disabled cancellation and tenant isolation hold",
-          "actual assigned agent run can prepare/start source execution only after board approval and cannot accept its own card",
-          "all four canonical starters create exact reviewed files only after board approval; duplicate submissions replay retained outcomes without writing again",
-          "late destination conflicts preserve existing bytes and become stale; disabled cancellation creates no project files",
-          "creation receipts, linked export and publication acknowledgment survive full host/database restart; foreign tenant reads are denied",
-          "assigned current agent run can create only its own approved starter; agent cannot accept the human-only card",
-          "Dispatch rejects unapproved start, reconciles duplicate preparation and retains explicit human-approved queued intent",
-          "Dispatch host job registration survives full host/database restart"
-        ],
         "hostStopped": true,
-        "startedAt": "2026-12-09T15:35:05.383Z",
-        "finishedAt": "2026-12-09T15:40:05.631Z"
+        "checksCompleted": 26
       },
       {
         "name": "connections",
@@ -1430,17 +1060,8 @@
         "observedHostVersions": [
           "2026.1207.0"
         ],
-        "checks": [
-          "fresh authenticated instance and local worker installation",
-          "connections: uninstalled connection hides tool and authenticated execution returns404 tool_not_found",
-          "connections: explicit fixture activation enables scoped read through real agent route",
-          "connections: Off hides tool and denies authenticated execution",
-          "connections: Ask-first exposes tool but returns409 approval_required with scoped approval card and invocation IDs",
-          "connections: restart retains one active connection and one company install; helper preserves existing access"
-        ],
         "hostStopped": true,
-        "startedAt": "2026-12-09T15:41:08.440Z",
-        "finishedAt": "2026-12-09T15:41:35.862Z"
+        "checksCompleted": 6
       },
       {
         "name": "core",
@@ -1457,18 +1078,8 @@
         "observedHostVersions": [
           "2026.1207.0"
         ],
-        "checks": [
-          "fresh authenticated instance and local worker installation",
-          "core board actions execute real pinned review/context/failure/map/language/Spec/Fence/Concord/ShipCheck/import workflows without workspace writes",
-          "core evidence preserves integrity and redaction across full host/database restart",
-          "core actions reject invalid input, traversal, unauthenticated access and private issue/project workspace access while open issues remain readable",
-          "core agent package inspection, native knowledge ingest/query/freshness/delete and assigned workflow inspect/list cover three additional public tools with malformed negatives",
-          "authenticated assigned-agent core tools return structured native evidence, enforce two-stage context selection, redact run evidence and reject disabled/forged requests",
-          "core revoked agent credential is rejected by the public tool endpoint"
-        ],
         "hostStopped": true,
-        "startedAt": "2026-12-09T15:34:29.714Z",
-        "finishedAt": "2026-12-09T15:35:05.189Z"
+        "checksCompleted": 7
       },
       {
         "name": "events",
@@ -1485,15 +1096,8 @@
         "observedHostVersions": [
           "2026.1207.0"
         ],
-        "checks": [
-          "fresh authenticated instance and local worker installation",
-          "public in_review issue.updated event retains incomplete acceptance evidence without changing native issue status",
-          "done handoff observes changed source; repeated identical evidence deduplicates during bounded observation and creates no execution requests or approval cards",
-          "event-created acceptance evidence survives full host/database restart without explicit acceptance action"
-        ],
         "hostStopped": true,
-        "startedAt": "2026-12-09T15:40:37.695Z",
-        "finishedAt": "2026-12-09T15:41:08.272Z"
+        "checksCompleted": 4
       },
       {
         "name": "install",
@@ -1511,22 +1115,13 @@
           "2026.1117.0",
           "2026.1207.0"
         ],
-        "checks": [
-          "fresh authenticated instance and local worker installation",
-          "host migration creates the legacy plugin company connection without fixture activation or permission repair",
-          "official host upgrade preserves company/project/issue identity, login session and plugin evidence through migrations and another restart",
-          "fixed bundled run-example executes through the authenticated board bridge with exact expected output",
-          "official target CLI scoped package plus separate --version installs registry plugin 0.3.0 and host reports exact version",
-          "official target CLI scoped name@version still fails package-path resolution; separate --version is the verified pinned workaround"
-        ],
         "hostStopped": true,
-        "startedAt": "2026-12-09T15:41:36.094Z",
-        "finishedAt": "2026-12-09T15:42:24.214Z",
         "migration": {
           "from": "2026.1117.0",
           "to": "2026.1207.0",
           "evidenceRetained": true
-        }
+        },
+        "checksCompleted": 6
       },
       {
         "name": "job-scope",
@@ -1543,20 +1138,10 @@
         "observedHostVersions": [
           "2026.1207.0"
         ],
-        "checks": [
-          "fresh authenticated instance and local worker installation"
-        ],
         "hostStopped": true,
-        "startedAt": "2026-12-09T15:27:33.616Z",
-        "finishedAt": "2026-12-09T15:27:49.741Z",
         "safeDiagnostic": {},
-        "failureLocations": [
-          "job-scope.mjs:23:10",
-          "execution-host.mjs:331:5"
-        ],
         "failureSha256": "f9eca9b05e2fdb476af5be82ea07df62c06d7a92a44a63480894f5b4dd98bad4",
-        "failureCategory": "harness-assertion-or-operation",
-        "lastCompletedCheck": "fresh authenticated instance and local worker installation"
+        "checksCompleted": 1
       },
       {
         "name": "run-tab",
@@ -1574,25 +1159,11 @@
         "observedHostVersions": [
           "2026.1207.0"
         ],
-        "checks": [
-          "fresh authenticated instance and local worker installation",
-          "actual host task detail renders the Kujo workspace with authenticated bridge data",
-          "actual host task UI action retains failure evidence and displays its returned result",
-          "Classic task interface Kujo detail tab preserves issue-scoped evidence",
-          "actual host project Kujo detail tab renders and does not carry issue evidence across navigation"
-        ],
         "hostStopped": true,
-        "startedAt": "2026-12-09T15:42:49.961Z",
-        "finishedAt": "2026-12-09T15:43:31.020Z",
         "blocker": "Released host has no Kujo run detail tab; issue/default/Classic/project UI checks passed.",
         "safeDiagnostic": {},
-        "failureLocations": [
-          "production-ui.mjs:77:78",
-          "execution-host.mjs:297:7"
-        ],
         "failureSha256": "d499fad88ddeaf966c4c75a8d7d58cc705788009a05578064ddac458a89502ab",
-        "failureCategory": "missing-run-tab",
-        "lastCompletedCheck": "actual host project Kujo detail tab renders and does not carry issue evidence across navigation"
+        "checksCompleted": 5
       },
       {
         "name": "ui",
@@ -1610,18 +1181,28 @@
         "observedHostVersions": [
           "2026.1207.0"
         ],
-        "checks": [
-          "fresh authenticated instance and local worker installation",
-          "actual host task detail renders the Kujo workspace with authenticated bridge data",
-          "actual host task UI action retains failure evidence and displays its returned result",
-          "Classic task interface Kujo detail tab preserves issue-scoped evidence",
-          "actual host project Kujo detail tab renders and does not carry issue evidence across navigation"
-        ],
         "hostStopped": true,
-        "startedAt": "2026-12-09T15:42:24.588Z",
-        "finishedAt": "2026-12-09T15:42:49.746Z"
+        "checksCompleted": 5
       }
-    ]
+    ],
+    "artifactSha256": {
+      "accountability.json": "a2421d25401ef1d24f29f5a8374745c64552e99b1208bc135cf68612b7cc8f9a",
+      "admission.json": "8d1ced2cde7e3b70f95328b371ea4390deed701bf95081919bf326bcdb1a3dee",
+      "assurance.json": "08c3064dc685ac2b2264b16fa6d389dc1787272f8562232b058dde73d1494863",
+      "baseline-admission.json": "d6c4a43c268ed4ae940879e87ece6adc3def67a8763f46050d44f87d69dab829",
+      "baseline-assurance.json": "426f6a67dbf8a3d9e7d30f466b9160d02df51602a698040447619ff2d4240b2f",
+      "baseline-job-scope.json": "2e7d074208c99287906aac1d84ea66c84d5c919036a4403d9ffc25281a4f7db9",
+      "baseline-workflows.json": "7a5be67fc27db9fd29635d23d28ddfc46c0f4954e970186189e3a2a4446c6bf1",
+      "broad.json": "05360be1e673f8992f83de8da1c833abd2f4b37148eccf59b4160c792222391b",
+      "connections.json": "6a40286bf02ce5aa0cee427d7d734ea77cf1c1d12fcfcba4ae6f7ce4e136f59a",
+      "core.json": "b502d0c53f68e762e0fb46e45765b63f7cce6add5cb90d18011e12f5af88685e",
+      "events.json": "f1d446617dda006138e10cbb79c05f677882594938cb20c7557d7d2d039a3fe3",
+      "install.json": "c1f611d473be77452200c2c5fbf635787c6ad7e0b32132ba9243c333ba842997",
+      "job-scope.json": "30e56131f1de5302f2d386347fcd8f06e325b67582ed427604cf466bce3b78bd",
+      "run-tab.json": "b867eadc4274e14e49075e7cda8f16819f1fdb3a1d0f5a9b980c30c798eb919c",
+      "summary.json": "cc5b9d388fd42a192c8320c4a2cac69218b0125f18d5fd3aa87448af94ba4a4a",
+      "ui.json": "ce3d2f6297be64b9a1e113d4d75d4179c41ebeeb8528233d61d464b7fb4b0a40"
+    }
   },
   "versionDistinctions": {
     "originalCheckout": {
@@ -1663,37 +1244,8 @@
     "runId": 48339850906,
     "head": "2106c550e998bd2686ba58c32fdbeb36039a5a87",
     "summary": {
-      "schemaVersion": 1,
       "baselineVersion": "2026.1117.0",
       "targetVersion": "2026.1207.0",
-      "selection": {
-        "mode": "subset",
-        "selectedPacks": [
-          "workflows-quiescent"
-        ],
-        "expectedPackCount": 1,
-        "fullPackCount": 18
-      },
-      "hosts": {
-        "target": {
-          "version": "2026.1207.0",
-          "nativePackages": [
-            "@embedded-postgres/linux-x64@18.1.0-beta.16",
-            "@esbuild/linux-x64@0.28.2",
-            "@img/sharp-linux-x64@0.35.6",
-            "@img/sharp-libvips-linux-x64@1.3.5"
-          ]
-        },
-        "baseline": {
-          "version": "2026.1117.0",
-          "nativePackages": [
-            "@embedded-postgres/linux-x64@18.1.0-beta.16",
-            "@esbuild/linux-x64@0.28.2",
-            "@img/sharp-linux-x64@0.35.6",
-            "@img/sharp-libvips-linux-x64@1.3.5"
-          ]
-        }
-      },
       "packs": [
         {
           "name": "workflows-quiescent",
@@ -1705,15 +1257,6 @@
         "imageTag": true,
         "hostFixtures": true
       },
-      "testDependencies": {
-        "runledger": {
-          "repository": "https://github.com/kujolang/runledger.git",
-          "commit": "349fa4b9a34e6b46f5c62337211484a3b364332b",
-          "entrySha256": "a8bd71847bc4583d8c80fd1f4701a59e582d4ac4b2b13eb26cbb9db3ecf9bed6",
-          "mode": "CI-only source; ledger writes use separate fixture directories"
-        }
-      },
-      "containerImage": "sha256:30ecbe1509090b38ef3260f3609d64d8261230464eaa4d235901db496e9647fb",
       "status": "selected-packs-qualified-with-recorded-outcomes"
     },
     "packs": [
@@ -1734,18 +1277,7 @@
         "observedHostVersions": [
           "2026.1207.0"
         ],
-        "checks": [
-          "fresh authenticated instance and local worker installation",
-          "Dispatch job observation: quiescent-host-jobs-diagnostic; real schedule with no concurrent plugin polling; production background compatibility not qualified",
-          "Dispatch rejects unapproved start, reconciles duplicate preparation and retains explicit human-approved queued intent",
-          "Dispatch host job registration survives full host/database restart",
-          "workflow linked history exports preserve canonical receipts without raw commands; disabled recovery and cancellation remain available and foreign tenant reads fail",
-          "production workflow job executes a projectless human-approved start after full host/database restart; native checkpoint requires a separate exact-revision human confirmation and explicit queued decision",
-          "completed workflow and canonical host receipt survive another restart; cancelled pending start does not execute"
-        ],
         "hostStopped": true,
-        "startedAt": "2026-12-09T15:52:29.489Z",
-        "finishedAt": "2026-12-09T15:55:09.774Z",
         "workflow": {
           "jobObservationMode": "quiescent-host-jobs-diagnostic",
           "productionBackgroundCompatibility": "not-qualified",
@@ -1759,48 +1291,21 @@
               "status": "succeeded"
             }
           ]
-        }
+        },
+        "checksCompleted": 7
       }
-    ]
+    ],
+    "artifactSha256": {
+      "summary.json": "e1cbd2ea8b5b87d2b1016365114c4a4673c69b441923ded92299657810a83d06",
+      "workflows-quiescent.json": "c1dcdc92557ea5239efc5718ab59f41da3c596385c6b21eb7026dde8ae9ede18"
+    }
   },
   "independentCredentialsAndScope": {
     "runId": 48341374797,
     "head": "24686a1e4700a5e56be6886a768d5a0e73a5e655",
     "summary": {
-      "schemaVersion": 1,
       "baselineVersion": "2026.1117.0",
       "targetVersion": "2026.1207.0",
-      "selection": {
-        "mode": "subset",
-        "selectedPacks": [
-          "job-scope",
-          "baseline-job-scope",
-          "connections",
-          "assurance-quiescent"
-        ],
-        "expectedPackCount": 4,
-        "fullPackCount": 18
-      },
-      "hosts": {
-        "target": {
-          "version": "2026.1207.0",
-          "nativePackages": [
-            "@embedded-postgres/linux-x64@18.1.0-beta.16",
-            "@esbuild/linux-x64@0.28.2",
-            "@img/sharp-linux-x64@0.35.6",
-            "@img/sharp-libvips-linux-x64@1.3.5"
-          ]
-        },
-        "baseline": {
-          "version": "2026.1117.0",
-          "nativePackages": [
-            "@embedded-postgres/linux-x64@18.1.0-beta.16",
-            "@esbuild/linux-x64@0.28.2",
-            "@img/sharp-linux-x64@0.35.6",
-            "@img/sharp-libvips-linux-x64@1.3.5"
-          ]
-        }
-      },
       "packs": [
         {
           "name": "job-scope",
@@ -1827,15 +1332,6 @@
         "imageTag": true,
         "hostFixtures": true
       },
-      "testDependencies": {
-        "runledger": {
-          "repository": "https://github.com/kujolang/runledger.git",
-          "commit": "349fa4b9a34e6b46f5c62337211484a3b364332b",
-          "entrySha256": "a8bd71847bc4583d8c80fd1f4701a59e582d4ac4b2b13eb26cbb9db3ecf9bed6",
-          "mode": "CI-only source; ledger writes use separate fixture directories"
-        }
-      },
-      "containerImage": "sha256:30ecbe1509090b38ef3260f3609d64d8261230464eaa4d235901db496e9647fb",
       "status": "failed"
     },
     "packs": [
@@ -1857,23 +1353,7 @@
         "observedHostVersions": [
           "2026.1207.0"
         ],
-        "checks": [
-          "fresh authenticated instance and local worker installation",
-          "Assurance job observation: quiescent-host-jobs-diagnostic; excludes concurrent plugin status polling; does not qualify production background compatibility",
-          "Native packwrite fixture plan: plan-valid with retained history",
-          "Native muzzle fixture workflow: passed with retained history",
-          "Native muzzle fixture failed-workflow: failed with retained history",
-          "Native workcell fixture contained-check: passed with retained history",
-          "Native lens fixture intentional-browser-failure: failed with retained history",
-          "Native lens fixture corrected-browser: passed with retained history",
-          "Agent credential observation: host-run-token; runtime mode verifies host agent/company/run environment identity and has no persistent-key fallback",
-          "4 real process agents: native reportsTo/parentId/checkout/run attribution, PackWrite plan, Workcell implementation proof, Lens interaction, Eval review, child evidence aggregation and human approval",
-          "Native delegated evidence: 52 actual issues across bounded 50/2 API and browser pages, no omissions/duplicates, stale cursor rejected after membership change",
-          "Real authenticated Paperclip: PackWrite, Muzzle, Workcell, Lens fail/corrected pass, stale acceptance, explicit native human waiver, cancellation, metadata import, delegation and restart persistence"
-        ],
         "hostStopped": true,
-        "startedAt": "2026-12-09T15:54:35.980Z",
-        "finishedAt": "2026-12-09T15:55:40.389Z",
         "assurance": {
           "mode": "full",
           "jobObservationMode": "quiescent-host-jobs-diagnostic",
@@ -1950,7 +1430,8 @@
             "state": "succeeded",
             "classification": "passed"
           }
-        ]
+        ],
+        "checksCompleted": 12
       },
       {
         "name": "baseline-job-scope",
@@ -1967,12 +1448,7 @@
         "observedHostVersions": [
           "2026.1117.0"
         ],
-        "checks": [
-          "fresh authenticated instance and local worker installation"
-        ],
         "hostStopped": true,
-        "startedAt": "2026-12-09T15:54:00.024Z",
-        "finishedAt": "2026-12-09T15:54:09.355Z",
         "safeDiagnostic": {
           "triggerReturnedRun": false,
           "jobDiagnosticStatus": "observed",
@@ -1987,13 +1463,8 @@
           "controlSucceeded": false,
           "invocationScopeDeniedCount": 0
         },
-        "failureLocations": [
-          "job-scope.mjs:26:19",
-          "execution-host.mjs:331:5"
-        ],
         "failureSha256": "09c74fef28a00a291f0a5971bb832d05d387843a83a5be0099bc90dcb5f6cbcb",
-        "failureCategory": "harness-assertion-or-operation",
-        "lastCompletedCheck": "fresh authenticated instance and local worker installation"
+        "checksCompleted": 1
       },
       {
         "name": "connections",
@@ -2010,18 +1481,8 @@
         "observedHostVersions": [
           "2026.1207.0"
         ],
-        "checks": [
-          "fresh authenticated instance and local worker installation",
-          "connections: uninstalled connection hides tool and authenticated execution returns404 tool_not_found",
-          "connections: explicit fixture activation enables scoped read through real agent route",
-          "connections: Off hides tool and denies authenticated execution",
-          "connections: Ask-first exposes tool but returns409 approval_required with scoped approval card and invocation IDs",
-          "connections: restart retains one active connection and one company install; helper preserves existing access",
-          "connections: official host-issued short-lived agent key discovers Kujo before expiry and receives401 afterward; process JWT expiry is not separately qualified"
-        ],
         "hostStopped": true,
-        "startedAt": "2026-12-09T15:54:09.449Z",
-        "finishedAt": "2026-12-09T15:54:35.896Z"
+        "checksCompleted": 7
       },
       {
         "name": "job-scope",
@@ -2038,12 +1499,7 @@
         "observedHostVersions": [
           "2026.1207.0"
         ],
-        "checks": [
-          "fresh authenticated instance and local worker installation"
-        ],
         "hostStopped": true,
-        "startedAt": "2026-12-09T15:53:49.512Z",
-        "finishedAt": "2026-12-09T15:53:59.925Z",
         "safeDiagnostic": {
           "triggerReturnedRun": false,
           "jobDiagnosticStatus": "observed",
@@ -2058,52 +1514,24 @@
           "controlSucceeded": false,
           "invocationScopeDeniedCount": 0
         },
-        "failureLocations": [
-          "job-scope.mjs:26:19",
-          "execution-host.mjs:331:5"
-        ],
         "failureSha256": "09c74fef28a00a291f0a5971bb832d05d387843a83a5be0099bc90dcb5f6cbcb",
-        "failureCategory": "harness-assertion-or-operation",
-        "lastCompletedCheck": "fresh authenticated instance and local worker installation"
+        "checksCompleted": 1
       }
-    ]
+    ],
+    "artifactSha256": {
+      "assurance-quiescent.json": "fb6ff13555990776dee74b496075aa5b4e264d3d41360597f785505f2e308f1a",
+      "baseline-job-scope.json": "bfd3425771e8dcf305b12f30983afdbc3e693c2e1d280fedcacf51cc2415d6fc",
+      "connections.json": "bd674b44a5a9e9c7c89f71da4f5164e826a5332113683e704c8bec83b48effda",
+      "job-scope.json": "9cbf111f691a67bc533275a515c8fe4f508bdcb09a6400941ba4553f23095665",
+      "summary.json": "a522c22c3955754958ee48b4b25e97f66876e9ff24003b726eb897a7654ace25"
+    }
   },
   "controlledScopeComparison": {
     "runId": 48343716777,
     "head": "2af1be05545c8f0f0b276d808c30cf4c0fb0dfaf",
     "summary": {
-      "schemaVersion": 1,
       "baselineVersion": "2026.1117.0",
       "targetVersion": "2026.1207.0",
-      "selection": {
-        "mode": "subset",
-        "selectedPacks": [
-          "job-scope",
-          "baseline-job-scope"
-        ],
-        "expectedPackCount": 2,
-        "fullPackCount": 18
-      },
-      "hosts": {
-        "target": {
-          "version": "2026.1207.0",
-          "nativePackages": [
-            "@embedded-postgres/linux-x64@18.1.0-beta.16",
-            "@esbuild/linux-x64@0.28.2",
-            "@img/sharp-linux-x64@0.35.6",
-            "@img/sharp-libvips-linux-x64@1.3.5"
-          ]
-        },
-        "baseline": {
-          "version": "2026.1117.0",
-          "nativePackages": [
-            "@embedded-postgres/linux-x64@18.1.0-beta.16",
-            "@esbuild/linux-x64@0.28.2",
-            "@img/sharp-linux-x64@0.35.6",
-            "@img/sharp-libvips-linux-x64@1.3.5"
-          ]
-        }
-      },
       "packs": [
         {
           "name": "job-scope",
@@ -2120,15 +1548,6 @@
         "imageTag": true,
         "hostFixtures": true
       },
-      "testDependencies": {
-        "runledger": {
-          "repository": "https://github.com/kujolang/runledger.git",
-          "commit": "349fa4b9a34e6b46f5c62337211484a3b364332b",
-          "entrySha256": "a8bd71847bc4583d8c80fd1f4701a59e582d4ac4b2b13eb26cbb9db3ecf9bed6",
-          "mode": "CI-only source; ledger writes use separate fixture directories"
-        }
-      },
-      "containerImage": "sha256:30ecbe1509090b38ef3260f3609d64d8261230464eaa4d235901db496e9647fb",
       "status": "failed"
     },
     "packs": [
@@ -2147,15 +1566,8 @@
         "observedHostVersions": [
           "2026.1117.0"
         ],
-        "checks": [
-          "fresh authenticated instance and local worker installation",
-          "job-scope fixture company explicitly configured through the public administrator API",
-          "job-scope control: approved queue completes when only public scheduler metadata is polled",
-          "job-scope overlap: independently approved queue completes while an authenticated company action remains active"
-        ],
         "hostStopped": true,
-        "startedAt": "2026-12-09T16:07:25.294Z",
-        "finishedAt": "2026-12-09T16:07:41.354Z"
+        "checksCompleted": 4
       },
       {
         "name": "job-scope",
@@ -2172,14 +1584,7 @@
         "observedHostVersions": [
           "2026.1207.0"
         ],
-        "checks": [
-          "fresh authenticated instance and local worker installation",
-          "job-scope fixture company explicitly configured through the public administrator API",
-          "job-scope control: approved queue completes when only public scheduler metadata is polled"
-        ],
         "hostStopped": true,
-        "startedAt": "2026-12-09T16:07:08.855Z",
-        "finishedAt": "2026-12-09T16:07:25.014Z",
         "safeDiagnostic": {
           "phase": "job-scope-overlap",
           "controlSucceeded": true,
@@ -2188,15 +1593,15 @@
           "invocationScopeDeniedCount": 1,
           "rpcCode": -32005
         },
-        "failureLocations": [
-          "job-scope.mjs:50:19",
-          "execution-host.mjs:336:5"
-        ],
         "failureSha256": "1db00ef8042f71270c137c04977ab24c05d10ecddb58e4e009f4934a50294c46",
-        "failureCategory": "harness-assertion-or-operation",
-        "lastCompletedCheck": "job-scope control: approved queue completes when only public scheduler metadata is polled"
+        "checksCompleted": 3
       }
-    ]
+    ],
+    "artifactSha256": {
+      "baseline-job-scope.json": "5f8e54f5b12f20f3a9bab1ea82ed27181f50909095852bb26d0106b0bfc56d97",
+      "job-scope.json": "51708666b74dcfbaee2c660046259fcc2344e84c3c2b5606bc7a8588760871a1",
+      "summary.json": "db141274ebb571262ff5048f4c9c38eb7cfd256a44a241f4f84df7801a48793a"
+    }
   },
   "conclusion": {
     "upgrade": "blocked",
@@ -2207,5 +1612,6 @@
     "nativeCapabilities": "passed in recorded ordinary or explicitly quiescent public-interface checks",
     "signalboxCapture": "cap_63b07386-1234-4c6e-8f1c-50701e2c1474",
     "signalboxSignal": "sig_f75925bd-f353-409d-bcdf-00dc0fd11cb1"
-  }
+  },
+  "evidenceFormat": "Selected sanitized artifact fields plus source-file SHA256; capability semantics and commands are in the companion Markdown report. No raw payloads or server logs."
 }
