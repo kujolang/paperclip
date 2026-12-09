@@ -86,5 +86,24 @@ export async function qualifyProductionConnections({ call, companyId, projectId,
   const installs = (await call(`/tool-connections/${connectionId}/installs`)).data.installs;
   assert.equal(installs.filter(install => install.targetType === "company" && install.targetId === companyId).length, 1);
   record("restart retains one active connection and one company install; helper preserves existing access");
+  // Official headless API is only a fixture credential issuer. Reuse our owned
+  // agent; this does not add a Kujo operation or qualify process JWT expiry.
+  const expiring = (await call(`/companies/${companyId}/agents/connect`, { method: "POST", status: 201,
+    body: { name: "Connection qualification", ttlSec: 8 } })).data;
+  assert.ok(expiring.key?.id);
+  try {
+    assert.equal(expiring.agentId, agent.id);
+    assert.equal(typeof expiring.key.token, "string");
+    const expiresAt = Date.parse(expiring.key.expiresAt);
+    assert.ok(Number.isFinite(expiresAt) && expiresAt > Date.now() && expiresAt <= Date.now() + 10000);
+    const available = (await call("/plugins/tools", { token: expiring.key.token })).data;
+    assert.ok(Array.isArray(available));
+    assert.ok(available.some(tool => tool.name === name), "Live host-issued key must discover the installed Kujo tool");
+    await waitUntil(async () => Date.now() >= expiresAt + 100, 15000);
+    await call("/plugins/tools", { token: expiring.key.token, status: 401 });
+    record("official host-issued short-lived agent key discovers Kujo before expiry and receives401 afterward; process JWT expiry is not separately qualified");
+  } finally {
+    await call(`/agents/${expiring.agentId}/keys/${expiring.key.id}`, { method: "DELETE" });
+  }
   await json("connections.json", { schemaVersion: 1, hostVersion, connectionId, outcomes, scope: "Disposable no-auth plugin connection; actual agent public tool route; no approval executed and no external effects" });
 }
