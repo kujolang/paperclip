@@ -7,6 +7,12 @@ import { join } from 'node:path';
 export async function qualifyAssurance({call,companyId,projectId,issueId,root,node,base,cookie,checks,json,stop,start,waitUntil}) {
  const workspace=join(root,'workspace'),folder=join(root,'assurance-state');await mkdir(folder,{mode:0o700});
  const mode=process.env.KUJO_ACCEPTANCE_ASSURANCE_MODE??'full';
+ const quiescentValue=process.env.KUJO_ACCEPTANCE_QUIESCENT_HOST_JOBS??'0';
+ assert.ok(['0','1'].includes(quiescentValue),'Unsupported job observation mode');
+ const quiescentHostJobs=quiescentValue==='1';
+ const jobObservationMode=quiescentHostJobs?'quiescent-host-jobs-diagnostic':'concurrent-polling';
+ const quiet=quiescentHostJobs?await import('./assurance-team.mjs'):null;
+ checks.push(`Assurance job observation: ${jobObservationMode}${quiescentHostJobs?'; excludes concurrent plugin status polling; does not qualify production background compatibility':''}`);
  assert.ok(['full','without-containers'].includes(mode),'Unsupported assurance qualification mode');
  const containers=mode==='full',blocked=containers?[]:['Workcell execution/recovery and container implementation agent: explicit without-containers qualification'];
  const dockerHost=process.env.KUJO_TEST_DOCKER_HOST;if(containers&&!dockerHost)throw new Error('Set an explicit local Docker Unix endpoint');
@@ -33,12 +39,20 @@ export async function qualifyAssurance({call,companyId,projectId,issueId,root,no
  const run=async(kind,path,label,expected='passed')=>{
   let result,job,triggerResult;
   try {
+  if(quiescentHostJobs){
+   job=(await call('/plugins/kujolang.paperclip/jobs')).data.find(x=>x.jobKey==='assurance-workflows');
+   await quiet.waitForQuiescentJobSlot({call,job,waitUntil});
+  }
   const prepared=await action('manage-kujo-assurance',{operation:'prepare',selection:{kind,path,...(kind==='lens'?{target}:{})},submissionId:label});assert.equal(prepared.state,'pending');
   await action('manage-kujo-assurance',{operation:'start',id:prepared.id},{status:502});
   await call(`/issues/${issueId}/interactions/${prepared.interactionId}/accept`,{method:'POST',body:{}});
   await action('manage-kujo-assurance',{operation:'start',id:prepared.id});
   const jobs=(await call('/plugins/kujolang.paperclip/jobs')).data;job=jobs.find(x=>x.jobKey==='assurance-workflows');assert.ok(job);
-  triggerResult=(await call(`/plugins/kujolang.paperclip/jobs/${job.id}/trigger`,{method:'POST',body:{}}).catch(error=>{if(!String(error).includes('400 !== 200'))throw error;}))?.data;
+  if(quiescentHostJobs){
+   triggerResult=await quiet.runQuiescentHostJob({call,job,waitUntil});
+  }else{
+   triggerResult=(await call(`/plugins/kujolang.paperclip/jobs/${job.id}/trigger`,{method:'POST',body:{}}).catch(error=>{if(!String(error).includes('400 !== 200'))throw error;}))?.data;
+  }
   await waitUntil(async()=>{result=await action('manage-kujo-assurance',{operation:'status',id:prepared.id});return !['preparing','pending','running','cancel_requested'].includes(result.state);},120000);
   assert.equal(result.result?.classification,expected,`Unexpected ${kind} fixture ${label} classification`);assert.equal(result.history.status,'retained');records.push({kind,label,result});
   checks.push(`Native ${kind} fixture ${label}: ${expected} with retained history`);
@@ -75,7 +89,7 @@ export async function qualifyAssurance({call,companyId,projectId,issueId,root,no
  const readiness=(await call(route,{method:'POST',body:{companyId,key:'inspect-release-readiness',params:{entityType:'issue',entityId:issueId}}})).data.data;assert.ok(['passed','warnings','failed'].includes(readiness.status));
  const delegated=await action('kujo-delegation',{});assert.ok(delegated.issues.some(x=>x.id===issueId));
  const {qualifyAssuranceTeam}=await import('./assurance-team.mjs');
- const teamResult=await qualifyAssuranceTeam({call,companyId,projectId,root,node,base,cookie,config,checks,json,waitUntil,target,containers});
+ const teamResult=await qualifyAssuranceTeam({call,companyId,projectId,root,node,base,cookie,config,checks,json,waitUntil,target,containers,quiescentHostJobs});
  await stop();await start();await waitUntil(async()=>{try{return (await action('manage-kujo-assurance',{operation:'list'})).requests.length>=records.length;}catch{return false;}},60000);
  for(const record of records){const restored=await action('manage-kujo-assurance',{operation:'status',id:record.result.id});assert.deepEqual(restored.result,record.result.result);}
  assert.equal((await action('kujo-acceptance',{issueId:teamResult.parentIssueId,operation:'status'})).digest,teamResult.acceptanceDigest);
@@ -92,6 +106,6 @@ export async function qualifyAssurance({call,companyId,projectId,issueId,root,no
  checks.push('Native delegated evidence: 52 actual issues across bounded 50/2 API and browser pages, no omissions/duplicates, stale cursor rejected after membership change');
  checks.push(`Real authenticated Paperclip: PackWrite, Muzzle, ${containers?'Workcell, ':''}Lens fail/corrected pass, stale acceptance, explicit native human waiver, cancellation, metadata import, delegation and restart persistence`);
  if(blocked.length)checks.push(`PARTIAL qualification; blocked: ${blocked.join('; ')}`);
- await json('assurance.json',{schemaVersion:1,mode,status:blocked.length?'partial':'passed',blocked,records,readiness,waiver:waived.interactionId});
+ await json('assurance.json',{schemaVersion:1,mode,jobObservationMode,productionBackgroundCompatibility:quiescentHostJobs?'not-qualified':undefined,status:blocked.length?'partial':'passed',blocked,records,readiness,waiver:waived.interactionId});
  }finally{server.close();}
 }

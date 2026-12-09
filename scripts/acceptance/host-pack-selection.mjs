@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 
-export const HOST_PACKS = Object.freeze(["job-scope", "baseline-job-scope", "admission", "baseline-admission", "baseline-workflows", "baseline-assurance", "core", "broad", "knowledge", "accountability", "events", "connections", "install", "ui", "run-tab", "assurance"]);
+export const HOST_PACKS = Object.freeze(["job-scope", "baseline-job-scope", "admission", "baseline-admission", "baseline-workflows", "baseline-assurance", "core", "broad", "knowledge", "accountability", "events", "connections", "install", "ui", "run-tab", "assurance", "assurance-quiescent"]);
 export function selectHostPacks(raw = "") {
   assert.equal(typeof raw, "string");
   const selected = raw.trim() === "" ? [...HOST_PACKS] : raw.split(",").map(value => value.trim());

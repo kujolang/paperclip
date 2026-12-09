@@ -22,6 +22,15 @@ const ledgerId=ledgerStart.match(/Started run: (.+)/)?.[1]?.trim();if(!ledgerId)
 const prepared=await invoke({issueId,operation:'prepare',...parameters,submissionId:`agent-${runId}`});await writeFile(exchangePath,JSON.stringify({phase:'approval-requested',id:prepared.id,interactionId:prepared.interactionId}),{mode:0o600});
 for(let attempt=0;attempt<1200;attempt++){try{await readFile(`${exchangePath}.approved`);break;}catch{await delay(100);if(attempt===1199)throw new Error('Approval deadline');}}
 let result=await invoke({issueId,operation:'start',id:prepared.id});
+if(context.quiescentHostJobs&&tool==='manage-kujo-assurance'){
+ await writeFile(exchangePath,JSON.stringify({phase:'queued-quiescent',id:prepared.id,interactionId:prepared.interactionId}),{mode:0o600});
+ // The board observes only scheduler REST state, then releases this local
+ // fixture signal. No approval or execution authority comes from the signal.
+ let settled=false;
+ for(let attempt=0;attempt<3600;attempt++){try{await readFile(`${exchangePath}.job-settled`);settled=true;break;}catch{await delay(100);}}
+ if(!settled)throw new Error('Quiescent job observation deadline');
+ result=await invoke({issueId,operation:'status',id:prepared.id});
+}
 for(let attempt=0;attempt<1200&&['preparing','pending','running','cancel_requested'].includes(result.state);attempt++){await delay(250);result=await invoke({issueId,operation:'status',id:prepared.id});}
 if(!result.result)throw new Error(`No retained result: ${result.state}`);
 ledger('test',ledgerId,`Observed native ${result.plan.suite}: ${result.id}`,'--status',['passed','plan-valid'].includes(result.result.classification)?'pass':'fail');

@@ -191,18 +191,20 @@ async function runPack(name, target, baseline, image) {
   const packTemp = await mkdtemp(join(owned, 'pack-'));
   const baselinePack = name.startsWith('baseline-');
   const selectedPack = baselinePack ? name.slice(9) : name;
-  if (selectedPack === 'assurance') assert.ok(runledgerRoot, 'Pinned RunLedger test producer unavailable');
+  const assurancePack = ['assurance', 'assurance-quiescent'].includes(selectedPack);
+  const quiescentHostJobs = selectedPack === 'assurance-quiescent';
+  if (assurancePack) assert.ok(runledgerRoot, 'Pinned RunLedger test producer unavailable');
   const runTab = selectedPack === 'run-tab';
   const extra = { TMPDIR: packTemp, KUJO_ACCEPTANCE_NPM_HOST: baselinePack ? baseline : target,
-    ...(['admission', 'job-scope'].includes(selectedPack) ? { ...(selectedPack === 'job-scope' ? { KUJO_ACCEPTANCE_PACK: 'job-scope' } : {}) } : { KUJO_ACCEPTANCE_PRODUCTION: '1', KUJO_ACCEPTANCE_PACK: runTab ? 'ui' : selectedPack }),
+    ...(['admission', 'job-scope'].includes(selectedPack) ? { ...(selectedPack === 'job-scope' ? { KUJO_ACCEPTANCE_PACK: 'job-scope' } : {}) } : { KUJO_ACCEPTANCE_PRODUCTION: '1', KUJO_ACCEPTANCE_PACK: runTab ? 'ui' : quiescentHostJobs ? 'assurance' : selectedPack }),
     ...(name === 'install' ? { KUJO_ACCEPTANCE_BASELINE_NPM_HOST: baseline } : {}),
     ...(runTab ? { KUJO_ACCEPTANCE_RUN_UI: '1' } : {}),
-    ...(selectedPack === 'assurance' ? { KUJO_ACCEPTANCE_ASSURANCE_MODE: 'full', KUJO_TEST_DOCKER_HOST: 'unix:///var/run/docker.sock', KUJO_TEST_IMAGE: image, KUJO_TEST_RUNLEDGER_ROOT: runledgerRoot } : {}),
+    ...(assurancePack ? { KUJO_ACCEPTANCE_ASSURANCE_MODE: 'full', KUJO_TEST_DOCKER_HOST: 'unix:///var/run/docker.sock', KUJO_TEST_IMAGE: image, KUJO_TEST_RUNLEDGER_ROOT: runledgerRoot, ...(quiescentHostJobs ? { KUJO_ACCEPTANCE_QUIESCENT_HOST_JOBS: '1' } : {}) } : {}),
   };
   // No fixture deletion or subsequent pack is safe until this exact harness
   // writes its shutdown acknowledgement, including early launch failures.
   safeToRemove = false;
-  const processResult = await command(process.execPath, ['scripts/acceptance/execution-host.mjs'], { extra, timeout: selectedPack === 'assurance' ? 600_000 : 300_000 });
+  const processResult = await command(process.execPath, ['scripts/acceptance/execution-host.mjs'], { extra, timeout: assurancePack ? 600_000 : 300_000 });
   stage = `${name}:read-harness-evidence`;
   const roots = (await readdir(packTemp)).filter(name => name.startsWith('kujo-execution-host-'));
   assert.equal(roots.length, 1, 'Harness must create exactly one owned fixture');
@@ -216,7 +218,7 @@ async function runPack(name, target, baseline, image) {
     && /getByRole\('tab', \{ name: 'Kujo', exact: true \}\)/.test(result.failure ?? '')
     && /toBeVisible/.test(result.failure ?? '') && /element\(s\) not found/.test(result.failure ?? '');
   let rescuedContainers = 0;
-  if (selectedPack === 'assurance' && result.hostStopped === true) {
+  if (assurancePack && result.hostStopped === true) {
     stage = `${name}:verify-container-cleanup`;
     safeToRemove = false;
     rescuedContainers = await cleanupContainers(image);
@@ -226,6 +228,7 @@ async function runPack(name, target, baseline, image) {
   const httpComparison = /unexpected HTTP status/.test(result.failure ?? '') ? result.failure.match(/\b([1-5]\d{2}) !== ([1-5]\d{2})\b/) : null;
   const evidence = { name, status, exitCode: processResult.code, timedOut: processResult.timedOut,
     rescuedContainers,
+    ...(assurancePack ? { jobObservationMode: quiescentHostJobs ? "quiescent-host-jobs-diagnostic" : "concurrent-polling", productionBackgroundCompatibility: quiescentHostJobs ? "not-qualified" : "see-pack-outcome" } : {}),
     hostPackage: result.hostPackage, pluginCommit: result.pluginCommit, uiIndexSha256: result.uiIndexSha256,
     observedHostVersions: result.observedHostVersions, checks: result.checks,
     hostStopped: result.hostStopped, startedAt: result.startedAt, finishedAt: result.finishedAt,
@@ -235,7 +238,7 @@ async function runPack(name, target, baseline, image) {
       lastCompletedCheck: result.checks.at(-1), ...(httpComparison ? { httpStatus: { actual: Number(httpComparison[1]), expected: Number(httpComparison[2]) } } : {}) } : {}),
   };
   const assurance = await readOptional(join(root, 'assurance.json'));
-  if (assurance) evidence.assurance = { mode: assurance.mode, status: assurance.status,
+  if (assurance) evidence.assurance = { mode: assurance.mode, jobObservationMode: assurance.jobObservationMode, productionBackgroundCompatibility: assurance.productionBackgroundCompatibility, status: assurance.status,
     records: assurance.records.map(({ kind, label, result }) => ({ kind, label, state: result.state, classification: result.result?.classification, history: result.history?.status })) };
   const team = await readOptional(join(root, 'assurance-team.json'));
   if (team) evidence.team = team.team.map(entry => ({ role: entry.role, state: entry.execution?.state, classification: entry.execution?.result?.classification }));
@@ -271,7 +274,7 @@ try {
     try {
       stage = `${name}:check-prerequisites`;
       assert.ok((name !== 'install' && !name.startsWith('baseline-')) || baseline, 'Baseline unavailable');
-      assert.ok(!name.endsWith('assurance') || image, 'Docker fixture unavailable');
+      assert.ok(!['assurance', 'baseline-assurance', 'assurance-quiescent'].includes(name) || image, 'Docker fixture unavailable');
       await runPack(name, target, baseline, image);
     } catch (error) {
       summary.packs.push({ name, status: 'failed', category: 'setup-or-evidence-failure', diagnostic: diagnostic(error) });
