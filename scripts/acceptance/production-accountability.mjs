@@ -21,6 +21,7 @@ export async function qualifyAccountability({ call, companyId, projectId, issueI
     try {
       runId = (await call(`/agents/${agent.id}/heartbeat/invoke`, { method: "POST", status: 202, body: { reason: "accountability_qualification" } })).data.id;
       assert.ok(runId);
+      await waitUntil(async () => (await call(`/heartbeat-runs/${runId}`)).data.status === "running", 30_000);
       const issue = role === "lead" ? { id: issueId } : (await call(`/companies/${companyId}/issues`, { method: "POST", status: 201, body: { title: `${role}: searchable task list`, parentId: issueId, projectId, status: "backlog", description: "Acceptance: search filters matching tasks; imported pass is not independently verified." } })).data;
       await call(`/issues/${issue.id}/checkout`, { method: "POST", token, runId, body: { agentId: agent.id, expectedStatuses: ["backlog", "todo"] } });
       const tool = async parameters => (await call("/plugins/tools/execute", { method: "POST", token, runId, body: { tool: "kujolang.paperclip:import-verification", parameters, runContext: { companyId, projectId, agentId: agent.id, runId } } })).data.result;

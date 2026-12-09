@@ -116,6 +116,7 @@ export async function qualifyProductionCore({ call, companyId, projectId, issueI
   try {
     runId = (await call(`/agents/${agent.id}/heartbeat/invoke`, { method: "POST", status: 202, body: { reason: "core_qualification", idempotencyKey: `core-${agent.id}` } })).data.id;
     assert.ok(runId);
+    await waitUntil(async () => (await call(`/heartbeat-runs/${runId}`)).data.status === "running", 30_000);
     const agentIssue = (await call(`/companies/${companyId}/issues`, { method: "POST", status: 201, body: { title: "Core tool assignment", projectId, status: "backlog" } })).data;
     await call(`/issues/${agentIssue.id}/checkout`, { method: "POST", token, runId, body: { agentId: agent.id, expectedStatuses: ["backlog"] } });
     const tool = async (name, parameters = {}) => (await call("/plugins/tools/execute", { method: "POST", token, runId, body: { tool: `kujolang.paperclip:${name}`, parameters, runContext: { companyId, projectId, agentId: agent.id, runId } } })).data.result;

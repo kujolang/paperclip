@@ -1,0 +1,1617 @@
+{
+  "schemaVersion": 1,
+  "observedAt": "2026-12-09",
+  "baseline": {
+    "commit": "5cc084c",
+    "sdk": "2026.1117.0",
+    "runtime": "1.10.0",
+    "tests": {
+      "files": 49,
+      "passed": 360,
+      "skipped": 2
+    }
+  },
+  "target": {
+    "sdk": "2026.1207.0",
+    "upstreamCommit": "89c6e38ad182962d6deb99f58580b822131316f2",
+    "publishedAt": "2026-12-08T00:27:34Z",
+    "tests": {
+      "files": 50,
+      "passed": 363,
+      "skipped": 2,
+      "durationSeconds": 442.39,
+      "verifyExitCode": 0
+    }
+  },
+  "prefixRecovery": {
+    "observedAt": "2026-12-09T14:12:04.861522+00:00",
+    "status": "pass",
+    "prefixState": "empty consistent npm prefix",
+    "globalPrefixUnchanged": true,
+    "recoveryBackupMetadataHashesVerified": 3,
+    "quarantinedPackageManifestsVerified": 13,
+    "quarantinedBinLinksVerified": 2,
+    "metadataSha256": {
+      "package.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      "package-lock.json": "24e6624d0b098816131651c0cdd596a3f8562d444450ec5ee6d11ecdde72b324",
+      "node_modules/.package-lock.json": "3554885ac9319bde071c3133a225faee7361494aac2ba7af77c4490b3fa247cd"
+    },
+    "historicalByteExactRestoration": "Unverifiable without authentic pre-probe metadata and inventory; backup beforeSha256 values are post-probe/pre-recovery.",
+    "repairRequired": false,
+    "checksPassed": [
+      "empty-npm-ls",
+      "offline-npm-ci",
+      "local-fixture-install",
+      "node-resolution",
+      "bin-resolution",
+      "local-fixture-uninstall",
+      "empty-npm-ls-after-uninstall"
+    ]
+  },
+  "independentPrefixRecovery": {
+    "observedAt": "2026-12-09T14:18:11.417083+00:00",
+    "status": "pass",
+    "prefixState": "empty consistent npm prefix",
+    "globalPrefixUnchanged": true,
+    "recoveryBackupMetadataHashesVerified": 3,
+    "quarantinedPackageManifestsVerified": 13,
+    "quarantinedBinLinksVerified": 2,
+    "metadataSha256": {
+      "package.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      "package-lock.json": "24e6624d0b098816131651c0cdd596a3f8562d444450ec5ee6d11ecdde72b324",
+      "node_modules/.package-lock.json": "3554885ac9319bde071c3133a225faee7361494aac2ba7af77c4490b3fa247cd"
+    },
+    "historicalByteExactRestoration": "Unverifiable without authentic pre-probe metadata and inventory; backup beforeSha256 values are post-probe/pre-recovery.",
+    "repairRequired": false,
+    "checksPassed": [
+      "empty-npm-ls",
+      "offline-npm-ci",
+      "local-fixture-install",
+      "node-resolution",
+      "bin-resolution",
+      "local-fixture-uninstall",
+      "empty-npm-ls-after-uninstall"
+    ]
+  },
+  "remoteChecks": {
+    "head": "90b3d0699bff37685545ae7346bf293d98fa13e2",
+    "standardChecksPassed": 13,
+    "liveHost": "failed; upstream queued jobs and missing run-detail outlet"
+  },
+  "initialHostSetupAttempts": [
+    {
+      "runId": 48321516972,
+      "outcome": "failed before any live checks",
+      "cause": "Published server bundles esbuild JavaScript; no standalone root esbuild package",
+      "fixedBy": "90b3d06"
+    },
+    {
+      "runId": 48321723126,
+      "outcome": "same setup failure; zero packs"
+    }
+  ],
+  "localHost": "blocked: ENOSPC before startup; owned failed installation removed",
+  "sharedDeployment": "not changed",
+  "hostQualificationRuns": [
+    {
+      "runId": 48322462354,
+      "url": "https://github.com/kujolang/paperclip/actions/runs/48322462354",
+      "summary": {
+        "baselineVersion": "2026.1117.0",
+        "targetVersion": "2026.1207.0",
+        "packs": [
+          {
+            "name": "admission",
+            "status": "failed",
+            "hostStopped": true
+          },
+          {
+            "name": "core",
+            "status": "passed",
+            "hostStopped": true
+          },
+          {
+            "name": "broad",
+            "status": "failed",
+            "hostStopped": true
+          },
+          {
+            "name": "accountability",
+            "status": "passed",
+            "hostStopped": true
+          },
+          {
+            "name": "events",
+            "status": "passed",
+            "hostStopped": true
+          },
+          {
+            "name": "connections",
+            "status": "failed",
+            "hostStopped": true
+          },
+          {
+            "name": "install",
+            "status": "passed",
+            "hostStopped": true
+          },
+          {
+            "name": "ui",
+            "status": "passed",
+            "hostStopped": true
+          },
+          {
+            "name": "run-tab",
+            "status": "blocked",
+            "hostStopped": true
+          },
+          {
+            "name": "assurance",
+            "status": "failed",
+            "hostStopped": true
+          }
+        ],
+        "cleanup": {
+          "imageTag": true,
+          "hostFixtures": true
+        },
+        "status": "failed"
+      },
+      "packs": [
+        {
+          "name": "admission",
+          "status": "failed",
+          "observedHostVersions": [
+            "2026.1207.0"
+          ],
+          "hostStopped": true,
+          "failureSha256": "ca67be8c5e3e76a779d3e0dc36c27a60bf70d846c235ec94a507742765ee388e"
+        },
+        {
+          "name": "assurance",
+          "status": "failed",
+          "observedHostVersions": [
+            "2026.1207.0"
+          ],
+          "hostStopped": true,
+          "failureSha256": "808e2f929722a32723cb4d751846d495571a39d43ca586fd495039b84124a9e1"
+        },
+        {
+          "name": "broad",
+          "status": "failed",
+          "observedHostVersions": [
+            "2026.1207.0"
+          ],
+          "hostStopped": true,
+          "failureSha256": "b2df710cf7d3f8314e63f4065e683e8aea324200b23fda13cba856cacfe1177a"
+        },
+        {
+          "name": "connections",
+          "status": "failed",
+          "observedHostVersions": [
+            "2026.1207.0"
+          ],
+          "hostStopped": true,
+          "failureSha256": "781b0eaa3f50ab177e2903433b18341c86b5ef9fbda902b7ad9d0e6d35a5be32"
+        },
+        {
+          "name": "run-tab",
+          "status": "blocked",
+          "observedHostVersions": [
+            "2026.1207.0"
+          ],
+          "hostStopped": true,
+          "failureSha256": "d499fad88ddeaf966c4c75a8d7d58cc705788009a05578064ddac458a89502ab"
+        }
+      ],
+      "artifactSha256": {
+        "accountability.json": "1ebd36507d113bf78c959614148759a12acc40b377959d18128bbf3e442565ee",
+        "admission.json": "5740712abf6f560ce5e30472c97545c511a722fd3c2e6f31840dad202a929452",
+        "assurance.json": "dc84d7cd3597f7d5bd671e6085cafc9b0bfd209dfe26b58cc4554a41afb5aee3",
+        "broad.json": "e72c71add96b8c2c8c97b3173da7ce93387984d19335c74784b77e3f4357c5a4",
+        "connections.json": "d7a3c29338da86062e9cde09b98e5099901adec22cdb33fee7ffa3abbf8c4dd1",
+        "core.json": "ca5459314f1188d1dafeb5389f2bf4e3f3d6a965575b99d13da68a2318012f96",
+        "events.json": "7d643bb73b1bd5a7f78cab0b49dd400bda9dc4482122f6634fa63efa06208a5e",
+        "install.json": "19f5db19191c201a0c0224f9228893145837343ef8a6ae5cfd96b0d44a8f32c4",
+        "run-tab.json": "45fcac8963a403b770ad4bbf87fdf59e0f55e0d4bc4db5c789393ff318b26360",
+        "summary.json": "b91448ac0a84172dd8a4ce4a9e35c5278565b583ea896b03578757ffa15298d3",
+        "ui.json": "f3ac4c3cb919f776550aba59017016dd80a6e664e80d22c36f7115931f3c7c9b"
+      }
+    },
+    {
+      "runId": 48325734998,
+      "url": "https://github.com/kujolang/paperclip/actions/runs/48325734998",
+      "summary": {
+        "baselineVersion": "2026.1117.0",
+        "targetVersion": "2026.1207.0",
+        "packs": [
+          {
+            "name": "admission",
+            "status": "failed",
+            "hostStopped": true
+          },
+          {
+            "name": "core",
+            "status": "passed",
+            "hostStopped": true
+          },
+          {
+            "name": "broad",
+            "status": "failed",
+            "hostStopped": true
+          },
+          {
+            "name": "accountability",
+            "status": "passed",
+            "hostStopped": true
+          },
+          {
+            "name": "events",
+            "status": "passed",
+            "hostStopped": true
+          },
+          {
+            "name": "connections",
+            "status": "passed",
+            "hostStopped": true
+          },
+          {
+            "name": "install",
+            "status": "passed",
+            "hostStopped": true
+          },
+          {
+            "name": "ui",
+            "status": "passed",
+            "hostStopped": true
+          },
+          {
+            "name": "run-tab",
+            "status": "blocked",
+            "hostStopped": true
+          },
+          {
+            "name": "assurance",
+            "status": "failed",
+            "hostStopped": true
+          }
+        ],
+        "cleanup": {
+          "imageTag": true,
+          "hostFixtures": true
+        },
+        "status": "failed"
+      },
+      "packs": [
+        {
+          "name": "admission",
+          "status": "failed",
+          "observedHostVersions": [
+            "2026.1207.0"
+          ],
+          "hostStopped": true,
+          "safeDiagnostic": {
+            "phase": "admission-queued-start",
+            "state": "pending",
+            "hasResult": false
+          },
+          "failureSha256": "ca67be8c5e3e76a779d3e0dc36c27a60bf70d846c235ec94a507742765ee388e"
+        },
+        {
+          "name": "assurance",
+          "status": "failed",
+          "observedHostVersions": [
+            "2026.1207.0"
+          ],
+          "hostStopped": true,
+          "safeDiagnostic": {
+            "kind": "muzzle",
+            "label": "failed-workflow",
+            "expected": "failed",
+            "state": "pending",
+            "history": "not-terminal",
+            "stdoutBytes": 0,
+            "stderrBytes": 0,
+            "artifactCount": 0
+          },
+          "failureSha256": "ca67be8c5e3e76a779d3e0dc36c27a60bf70d846c235ec94a507742765ee388e"
+        },
+        {
+          "name": "broad",
+          "status": "failed",
+          "observedHostVersions": [
+            "2026.1207.0"
+          ],
+          "hostStopped": true,
+          "safeDiagnostic": {},
+          "failureSha256": "ca67be8c5e3e76a779d3e0dc36c27a60bf70d846c235ec94a507742765ee388e"
+        },
+        {
+          "name": "run-tab",
+          "status": "blocked",
+          "observedHostVersions": [
+            "2026.1207.0"
+          ],
+          "hostStopped": true,
+          "safeDiagnostic": {},
+          "failureSha256": "d499fad88ddeaf966c4c75a8d7d58cc705788009a05578064ddac458a89502ab"
+        }
+      ],
+      "artifactSha256": {
+        "accountability.json": "bbd198d1c17187d7b8535e9da0e452b33ae91d3cb10443dbcadae03b7e90da0d",
+        "admission.json": "35a9718b0066c10f5d873f459ad3776ca101d464ff5b3c805ba6aeaeea10c49f",
+        "assurance.json": "07ce2732cbe96928e73871a7ca48a2f654ec5027e76523d6fedcebc7d194a0d0",
+        "broad.json": "956509c2c89dacdf584e54b5d09ad895e1c5b0b5b104894c8a865c42b86d3f45",
+        "connections.json": "8a123af6fb147f3e88f9916ffbdbd8c82e25cf31e6f8d578417536bad6411f31",
+        "core.json": "6bcad749c652fef4d15c076ad4a975a48a61c322cab98effdd79118444172d1e",
+        "events.json": "062d6ff347f07205612c4bcf1cc5a31c94f552d63101e61c54b35d098dac7399",
+        "install.json": "434a4eb96b40996618fe2c897c0ba57cbc5b635e8061a70984ad92cd07dd59f3",
+        "run-tab.json": "c578794bbce7e4f76c22f768b01f13899dd770f80fc69490c9a5fefebfe66ecc",
+        "summary.json": "f34f64929ec41fc0076193d8b313faf4eab7661b7a580b5cf6214cb765e7946e",
+        "ui.json": "83219a0d98042be3811baa680c589ffc6d2816a6257c043e4f0b91b91ecd3d37"
+      }
+    },
+    {
+      "runId": 48330086010,
+      "url": "https://github.com/kujolang/paperclip/actions/runs/48330086010",
+      "summary": {
+        "baselineVersion": "2026.1117.0",
+        "targetVersion": "2026.1207.0",
+        "packs": [
+          {
+            "name": "admission",
+            "status": "failed",
+            "hostStopped": true
+          },
+          {
+            "name": "baseline-admission",
+            "status": "passed",
+            "hostStopped": true
+          },
+          {
+            "name": "baseline-workflows",
+            "status": "passed",
+            "hostStopped": true
+          },
+          {
+            "name": "core",
+            "status": "passed",
+            "hostStopped": true
+          },
+          {
+            "name": "broad",
+            "status": "failed",
+            "hostStopped": true
+          },
+          {
+            "name": "accountability",
+            "status": "passed",
+            "hostStopped": true
+          },
+          {
+            "name": "events",
+            "status": "passed",
+            "hostStopped": true
+          },
+          {
+            "name": "connections",
+            "status": "passed",
+            "hostStopped": true
+          },
+          {
+            "name": "install",
+            "status": "passed",
+            "hostStopped": true
+          },
+          {
+            "name": "ui",
+            "status": "passed",
+            "hostStopped": true
+          },
+          {
+            "name": "run-tab",
+            "status": "blocked",
+            "hostStopped": true
+          },
+          {
+            "name": "assurance",
+            "status": "failed",
+            "hostStopped": true
+          }
+        ],
+        "cleanup": {
+          "imageTag": true,
+          "hostFixtures": true
+        },
+        "status": "failed"
+      },
+      "packs": [
+        {
+          "name": "admission",
+          "status": "failed",
+          "observedHostVersions": [
+            "2026.1207.0"
+          ],
+          "hostStopped": true,
+          "safeDiagnostic": {
+            "triggerReturnedRun": true,
+            "jobDiagnosticStatus": "observed",
+            "jobStatus": "active",
+            "jobRunCount": 1,
+            "jobRunStatus": "failed",
+            "jobTrigger": "manual",
+            "jobDurationMs": 11,
+            "jobErrorClass": "queue-reconciliation",
+            "jobErrorSha256": "6f1f9c4dfc101e4b31bcc06b7edf81b910a1904c1e547e86e890fdab516011d8",
+            "phase": "admission-queued-start",
+            "state": "pending",
+            "hasResult": false
+          },
+          "failureSha256": "ca67be8c5e3e76a779d3e0dc36c27a60bf70d846c235ec94a507742765ee388e"
+        },
+        {
+          "name": "assurance",
+          "status": "failed",
+          "observedHostVersions": [
+            "2026.1207.0"
+          ],
+          "hostStopped": true,
+          "safeDiagnostic": {
+            "triggerReturnedRun": true,
+            "jobDiagnosticStatus": "observed",
+            "jobStatus": "active",
+            "jobRunCount": 3,
+            "jobRunStatus": "failed",
+            "jobTrigger": "schedule",
+            "jobDurationMs": 67,
+            "jobErrorClass": "queue-reconciliation",
+            "jobErrorSha256": "7bca795caca6daf3a385d753a94ddcb515cc1a1d642d45b932091b5e91020d4a",
+            "kind": "packwrite",
+            "label": "plan",
+            "expected": "plan-valid",
+            "state": "pending",
+            "history": "not-terminal",
+            "stdoutBytes": 0,
+            "stderrBytes": 0,
+            "artifactCount": 0
+          },
+          "failureSha256": "ca67be8c5e3e76a779d3e0dc36c27a60bf70d846c235ec94a507742765ee388e"
+        },
+        {
+          "name": "broad",
+          "status": "failed",
+          "observedHostVersions": [
+            "2026.1207.0"
+          ],
+          "hostStopped": true,
+          "safeDiagnostic": {
+            "triggerReturnedRun": false,
+            "jobDiagnosticStatus": "observed",
+            "jobStatus": "active",
+            "jobRunCount": 2,
+            "jobRunStatus": "failed",
+            "jobTrigger": "schedule",
+            "jobDurationMs": 1583,
+            "jobErrorClass": "queue-reconciliation",
+            "jobErrorSha256": "10d1b0ed14603d7b549ee9b76c826c7e5e10d8a5648628396599d5658a517391",
+            "phase": "dispatch-start",
+            "state": "uncertain",
+            "diagnostic": "execution_outcome_unconfirmed",
+            "hasResult": false
+          },
+          "failureSha256": "3d191fdc8463ac5a9724a16071fe8454bc61dfe7d92c23d45d0373363ce5d0e6"
+        },
+        {
+          "name": "run-tab",
+          "status": "blocked",
+          "observedHostVersions": [
+            "2026.1207.0"
+          ],
+          "hostStopped": true,
+          "safeDiagnostic": {},
+          "failureSha256": "d499fad88ddeaf966c4c75a8d7d58cc705788009a05578064ddac458a89502ab"
+        }
+      ],
+      "artifactSha256": {
+        "accountability.json": "8bd7cca997ecb83435acd7d0d40a033a1244085864855fe4fcc6dd7778b59ac4",
+        "admission.json": "47bba47180dabbe1d49f7ec9490b4518c6228eb3a0f9c0d7835d3d35eb7fdd95",
+        "assurance.json": "b87e4444bfcbbaad2a442a61f47e5b53139136edb7923a78fbd04e0a61a66873",
+        "baseline-admission.json": "79fb985670ddc2e228ea45463a6f3ed93db7fa1707b7a530717a25bd24153cc8",
+        "baseline-workflows.json": "e113ff4981bd69b940e16c353a35ad9af58bc57a921e73eb7d90c98d1ec9b724",
+        "broad.json": "9e23462586a2815913ea8b9398dccf288df99d4327d3a437e9b49e7af142abda",
+        "connections.json": "fcb048a7d32c0be44eb325e5f90f12926c35ab31e499a2cffb6b0d20ffe5eef1",
+        "core.json": "7f0a0ead19e76ff11afe5664bfaeb8e0c5b6876805f28bb427cb2a9b2f72d3fb",
+        "events.json": "5dd2c40e285d879512d8a0d20503635c44415b43834c7c991870ea3d20efbb48",
+        "install.json": "9c5eee5019c8629809ddd161a5721a811e92045b35187c8f9685b4da000549ce",
+        "run-tab.json": "660957d6c99b0ae3e6b03b622768b8c60e3335e99fe0cfdb21e693f6972649b0",
+        "summary.json": "285ba63fad4ca172c19630eff6b99580f07ce812b9df985f3ca418e79c3147d8",
+        "ui.json": "964278d81f2ad7975c8e66d4eadf53e14b0441dcbf06cc1fd504eb54c55caef0"
+      }
+    }
+  ],
+  "independentKnowledge": {
+    "runId": 48337376225,
+    "head": "374cbd3675d3d32e2a14d484468ba72f6d3b7cc3",
+    "summary": {
+      "baselineVersion": "2026.1117.0",
+      "targetVersion": "2026.1207.0",
+      "packs": [
+        {
+          "name": "knowledge",
+          "status": "passed",
+          "hostStopped": true
+        }
+      ],
+      "cleanup": {
+        "imageTag": true,
+        "hostFixtures": true
+      },
+      "status": "selected-packs-qualified-with-recorded-outcomes"
+    },
+    "result": {
+      "name": "knowledge",
+      "status": "passed",
+      "exitCode": 0,
+      "timedOut": false,
+      "rescuedContainers": 0,
+      "hostPackage": {
+        "name": "@paperclipai/server",
+        "version": "2026.1207.0",
+        "entrySha256": "1d3d44275e84fffed2409fd855afa446e06dfd1037b430df60ff66751b60a2b7"
+      },
+      "pluginCommit": "374cbd3675d3d32e2a14d484468ba72f6d3b7cc3",
+      "observedHostVersions": [
+        "2026.1207.0"
+      ],
+      "hostStopped": true,
+      "checksCompleted": 4
+    },
+    "artifactSha256": {
+      "knowledge.json": "26f2d2ff13b81af0d8d7ee63f229352280c7495b2d7309a99073aba5c38ad512",
+      "summary.json": "e16a9fb9fe5297f408877b6ef2897644c7c77b5589e1043ee63daa025a2e2719"
+    }
+  },
+  "maintenance": {
+    "pullRequest": 115,
+    "head": "05a36bb9ce06266ad25676562fcc39394fdb32c1",
+    "ciRunId": 48336534381,
+    "standardChecksPassed": 13,
+    "sdk": "2026.1117.0",
+    "tests": {
+      "files": 50,
+      "passed": 363,
+      "skipped": 2,
+      "prefixContracts": 5
+    },
+    "packageAndLockUnchanged": true
+  },
+  "independentQuiescentAssurance": {
+    "runId": 48338112073,
+    "head": "d5019b48542b9bea3005182879fb0954a998f2f1",
+    "summary": {
+      "baselineVersion": "2026.1117.0",
+      "targetVersion": "2026.1207.0",
+      "packs": [
+        {
+          "name": "assurance-quiescent",
+          "status": "passed",
+          "hostStopped": true
+        }
+      ],
+      "cleanup": {
+        "imageTag": true,
+        "hostFixtures": true
+      },
+      "status": "selected-packs-qualified-with-recorded-outcomes"
+    },
+    "result": {
+      "name": "assurance-quiescent",
+      "status": "passed",
+      "exitCode": 0,
+      "timedOut": false,
+      "rescuedContainers": 0,
+      "jobObservationMode": "quiescent-host-jobs-diagnostic",
+      "productionBackgroundCompatibility": "not-qualified",
+      "hostPackage": {
+        "name": "@paperclipai/server",
+        "version": "2026.1207.0",
+        "entrySha256": "1d3d44275e84fffed2409fd855afa446e06dfd1037b430df60ff66751b60a2b7"
+      },
+      "pluginCommit": "d5019b48542b9bea3005182879fb0954a998f2f1",
+      "uiIndexSha256": "dba23b801ef17b85bdcd89ada2cddfca0c1d52f3ed9d8587791d010ba193e307",
+      "observedHostVersions": [
+        "2026.1207.0"
+      ],
+      "hostStopped": true,
+      "assurance": {
+        "mode": "full",
+        "jobObservationMode": "quiescent-host-jobs-diagnostic",
+        "productionBackgroundCompatibility": "not-qualified",
+        "status": "passed",
+        "records": [
+          {
+            "kind": "packwrite",
+            "label": "plan",
+            "state": "succeeded",
+            "classification": "plan-valid",
+            "history": "retained"
+          },
+          {
+            "kind": "muzzle",
+            "label": "workflow",
+            "state": "succeeded",
+            "classification": "passed",
+            "history": "retained"
+          },
+          {
+            "kind": "muzzle",
+            "label": "failed-workflow",
+            "state": "failed",
+            "classification": "failed",
+            "history": "retained"
+          },
+          {
+            "kind": "workcell",
+            "label": "contained-check",
+            "state": "succeeded",
+            "classification": "passed",
+            "history": "retained"
+          },
+          {
+            "kind": "lens",
+            "label": "intentional-browser-failure",
+            "state": "failed",
+            "classification": "failed",
+            "history": "retained"
+          },
+          {
+            "kind": "lens",
+            "label": "corrected-browser",
+            "state": "succeeded",
+            "classification": "passed",
+            "history": "retained"
+          }
+        ]
+      },
+      "team": [
+        {
+          "role": "lead",
+          "state": "succeeded",
+          "classification": "plan-valid"
+        },
+        {
+          "role": "implementation",
+          "state": "succeeded",
+          "classification": "passed"
+        },
+        {
+          "role": "testing",
+          "state": "succeeded",
+          "classification": "passed"
+        },
+        {
+          "role": "review",
+          "state": "succeeded",
+          "classification": "passed"
+        }
+      ],
+      "checksCompleted": 11
+    },
+    "artifactSha256": {
+      "assurance-quiescent.json": "9aea6a709eabbebedb037a01aa4538d9012b42ab751b4564fa5ba6498b3db50a",
+      "summary.json": "ecf9e760e8c8e7878b804419aaf156f48e2421106afa3a2273a62a6efca25a90"
+    }
+  },
+  "independentFullComparison": {
+    "runId": 48336003920,
+    "head": "c4af66325fb19693922904189469605020ef8b19",
+    "summary": {
+      "baselineVersion": "2026.1117.0",
+      "targetVersion": "2026.1207.0",
+      "packs": [
+        {
+          "name": "job-scope",
+          "status": "failed",
+          "hostStopped": true
+        },
+        {
+          "name": "baseline-job-scope",
+          "status": "failed",
+          "hostStopped": true
+        },
+        {
+          "name": "admission",
+          "status": "failed",
+          "hostStopped": true
+        },
+        {
+          "name": "baseline-admission",
+          "status": "passed",
+          "hostStopped": true
+        },
+        {
+          "name": "baseline-workflows",
+          "status": "passed",
+          "hostStopped": true
+        },
+        {
+          "name": "baseline-assurance",
+          "status": "passed",
+          "hostStopped": true
+        },
+        {
+          "name": "core",
+          "status": "passed",
+          "hostStopped": true
+        },
+        {
+          "name": "broad",
+          "status": "failed",
+          "hostStopped": true
+        },
+        {
+          "name": "accountability",
+          "status": "passed",
+          "hostStopped": true
+        },
+        {
+          "name": "events",
+          "status": "passed",
+          "hostStopped": true
+        },
+        {
+          "name": "connections",
+          "status": "passed",
+          "hostStopped": true
+        },
+        {
+          "name": "install",
+          "status": "passed",
+          "hostStopped": true
+        },
+        {
+          "name": "ui",
+          "status": "passed",
+          "hostStopped": true
+        },
+        {
+          "name": "run-tab",
+          "status": "blocked",
+          "hostStopped": true
+        },
+        {
+          "name": "assurance",
+          "status": "failed",
+          "hostStopped": true
+        }
+      ],
+      "cleanup": {
+        "imageTag": true,
+        "hostFixtures": true
+      },
+      "status": "failed"
+    },
+    "packs": [
+      {
+        "name": "accountability",
+        "status": "passed",
+        "exitCode": 0,
+        "timedOut": false,
+        "rescuedContainers": 0,
+        "hostPackage": {
+          "name": "@paperclipai/server",
+          "version": "2026.1207.0",
+          "entrySha256": "1d3d44275e84fffed2409fd855afa446e06dfd1037b430df60ff66751b60a2b7"
+        },
+        "pluginCommit": "18ec0aae6f85585e1b369ef3a7b3c03c1df0cebe",
+        "observedHostVersions": [
+          "2026.1207.0"
+        ],
+        "hostStopped": true,
+        "checksCompleted": 2
+      },
+      {
+        "name": "admission",
+        "status": "failed",
+        "exitCode": 1,
+        "timedOut": false,
+        "rescuedContainers": 0,
+        "hostPackage": {
+          "name": "@paperclipai/server",
+          "version": "2026.1207.0",
+          "entrySha256": "1d3d44275e84fffed2409fd855afa446e06dfd1037b430df60ff66751b60a2b7"
+        },
+        "pluginCommit": "18ec0aae6f85585e1b369ef3a7b3c03c1df0cebe",
+        "observedHostVersions": [
+          "2026.1207.0"
+        ],
+        "hostStopped": true,
+        "safeDiagnostic": {
+          "triggerReturnedRun": true,
+          "jobDiagnosticStatus": "observed",
+          "jobStatus": "active",
+          "jobRunCount": 1,
+          "jobRunStatus": "failed",
+          "jobTrigger": "manual",
+          "jobDurationMs": 12,
+          "jobErrorClass": "other",
+          "jobErrorSha256": "e4ade8e7659f7e3ac8987a250c180f686d4c663f481110f88b53d9c380884637",
+          "phase": "admission-queued-start",
+          "state": "pending",
+          "hasResult": false
+        },
+        "failureSha256": "ca67be8c5e3e76a779d3e0dc36c27a60bf70d846c235ec94a507742765ee388e",
+        "checksCompleted": 15
+      },
+      {
+        "name": "assurance",
+        "status": "failed",
+        "exitCode": 1,
+        "timedOut": false,
+        "rescuedContainers": 0,
+        "hostPackage": {
+          "name": "@paperclipai/server",
+          "version": "2026.1207.0",
+          "entrySha256": "1d3d44275e84fffed2409fd855afa446e06dfd1037b430df60ff66751b60a2b7"
+        },
+        "pluginCommit": "18ec0aae6f85585e1b369ef3a7b3c03c1df0cebe",
+        "uiIndexSha256": "dba23b801ef17b85bdcd89ada2cddfca0c1d52f3ed9d8587791d010ba193e307",
+        "observedHostVersions": [
+          "2026.1207.0"
+        ],
+        "hostStopped": true,
+        "safeDiagnostic": {
+          "triggerReturnedRun": true,
+          "jobDiagnosticStatus": "observed",
+          "jobStatus": "active",
+          "jobRunCount": 2,
+          "jobRunStatus": "failed",
+          "jobTrigger": "schedule",
+          "jobDurationMs": 39,
+          "jobErrorClass": "queue-reconciliation",
+          "jobErrorSha256": "7bca795caca6daf3a385d753a94ddcb515cc1a1d642d45b932091b5e91020d4a",
+          "kind": "packwrite",
+          "label": "plan",
+          "expected": "plan-valid",
+          "state": "pending",
+          "history": "not-terminal",
+          "stdoutBytes": 0,
+          "stderrBytes": 0,
+          "artifactCount": 0
+        },
+        "failureSha256": "ca67be8c5e3e76a779d3e0dc36c27a60bf70d846c235ec94a507742765ee388e",
+        "checksCompleted": 1
+      },
+      {
+        "name": "baseline-admission",
+        "status": "passed",
+        "exitCode": 0,
+        "timedOut": false,
+        "rescuedContainers": 0,
+        "hostPackage": {
+          "name": "@paperclipai/server",
+          "version": "2026.1117.0",
+          "entrySha256": "5771d438742d49d08e6340c5bd9950286928ab8312131e37bca99592bc30c624"
+        },
+        "pluginCommit": "18ec0aae6f85585e1b369ef3a7b3c03c1df0cebe",
+        "observedHostVersions": [
+          "2026.1117.0"
+        ],
+        "hostStopped": true,
+        "checksCompleted": 18
+      },
+      {
+        "name": "baseline-assurance",
+        "status": "passed",
+        "exitCode": 0,
+        "timedOut": false,
+        "rescuedContainers": 0,
+        "hostPackage": {
+          "name": "@paperclipai/server",
+          "version": "2026.1117.0",
+          "entrySha256": "5771d438742d49d08e6340c5bd9950286928ab8312131e37bca99592bc30c624"
+        },
+        "pluginCommit": "18ec0aae6f85585e1b369ef3a7b3c03c1df0cebe",
+        "uiIndexSha256": "0e08c6b0ff89ec77a72f2d2ee7e86160a446097d4700505cc561e65d86ebe81b",
+        "observedHostVersions": [
+          "2026.1117.0"
+        ],
+        "hostStopped": true,
+        "assurance": {
+          "mode": "full",
+          "status": "passed",
+          "records": [
+            {
+              "kind": "packwrite",
+              "label": "plan",
+              "state": "succeeded",
+              "classification": "plan-valid",
+              "history": "retained"
+            },
+            {
+              "kind": "muzzle",
+              "label": "workflow",
+              "state": "succeeded",
+              "classification": "passed",
+              "history": "retained"
+            },
+            {
+              "kind": "muzzle",
+              "label": "failed-workflow",
+              "state": "failed",
+              "classification": "failed",
+              "history": "retained"
+            },
+            {
+              "kind": "workcell",
+              "label": "contained-check",
+              "state": "succeeded",
+              "classification": "passed",
+              "history": "retained"
+            },
+            {
+              "kind": "lens",
+              "label": "intentional-browser-failure",
+              "state": "failed",
+              "classification": "failed",
+              "history": "retained"
+            },
+            {
+              "kind": "lens",
+              "label": "corrected-browser",
+              "state": "succeeded",
+              "classification": "passed",
+              "history": "retained"
+            }
+          ]
+        },
+        "team": [
+          {
+            "role": "lead",
+            "state": "succeeded",
+            "classification": "plan-valid"
+          },
+          {
+            "role": "implementation",
+            "state": "succeeded",
+            "classification": "passed"
+          },
+          {
+            "role": "testing",
+            "state": "succeeded",
+            "classification": "passed"
+          },
+          {
+            "role": "review",
+            "state": "succeeded",
+            "classification": "passed"
+          }
+        ],
+        "checksCompleted": 10
+      },
+      {
+        "name": "baseline-job-scope",
+        "status": "failed",
+        "exitCode": 1,
+        "timedOut": false,
+        "rescuedContainers": 0,
+        "hostPackage": {
+          "name": "@paperclipai/server",
+          "version": "2026.1117.0",
+          "entrySha256": "5771d438742d49d08e6340c5bd9950286928ab8312131e37bca99592bc30c624"
+        },
+        "pluginCommit": "18ec0aae6f85585e1b369ef3a7b3c03c1df0cebe",
+        "observedHostVersions": [
+          "2026.1117.0"
+        ],
+        "hostStopped": true,
+        "safeDiagnostic": {},
+        "failureSha256": "f9eca9b05e2fdb476af5be82ea07df62c06d7a92a44a63480894f5b4dd98bad4",
+        "checksCompleted": 1
+      },
+      {
+        "name": "baseline-workflows",
+        "status": "passed",
+        "exitCode": 0,
+        "timedOut": false,
+        "rescuedContainers": 0,
+        "hostPackage": {
+          "name": "@paperclipai/server",
+          "version": "2026.1117.0",
+          "entrySha256": "5771d438742d49d08e6340c5bd9950286928ab8312131e37bca99592bc30c624"
+        },
+        "pluginCommit": "18ec0aae6f85585e1b369ef3a7b3c03c1df0cebe",
+        "observedHostVersions": [
+          "2026.1117.0"
+        ],
+        "hostStopped": true,
+        "checksCompleted": 6
+      },
+      {
+        "name": "broad",
+        "status": "failed",
+        "exitCode": 143,
+        "timedOut": true,
+        "rescuedContainers": 0,
+        "hostPackage": {
+          "name": "@paperclipai/server",
+          "version": "2026.1207.0",
+          "entrySha256": "1d3d44275e84fffed2409fd855afa446e06dfd1037b430df60ff66751b60a2b7"
+        },
+        "pluginCommit": "18ec0aae6f85585e1b369ef3a7b3c03c1df0cebe",
+        "observedHostVersions": [
+          "2026.1207.0"
+        ],
+        "hostStopped": true,
+        "checksCompleted": 26
+      },
+      {
+        "name": "connections",
+        "status": "passed",
+        "exitCode": 0,
+        "timedOut": false,
+        "rescuedContainers": 0,
+        "hostPackage": {
+          "name": "@paperclipai/server",
+          "version": "2026.1207.0",
+          "entrySha256": "1d3d44275e84fffed2409fd855afa446e06dfd1037b430df60ff66751b60a2b7"
+        },
+        "pluginCommit": "18ec0aae6f85585e1b369ef3a7b3c03c1df0cebe",
+        "observedHostVersions": [
+          "2026.1207.0"
+        ],
+        "hostStopped": true,
+        "checksCompleted": 6
+      },
+      {
+        "name": "core",
+        "status": "passed",
+        "exitCode": 0,
+        "timedOut": false,
+        "rescuedContainers": 0,
+        "hostPackage": {
+          "name": "@paperclipai/server",
+          "version": "2026.1207.0",
+          "entrySha256": "1d3d44275e84fffed2409fd855afa446e06dfd1037b430df60ff66751b60a2b7"
+        },
+        "pluginCommit": "18ec0aae6f85585e1b369ef3a7b3c03c1df0cebe",
+        "observedHostVersions": [
+          "2026.1207.0"
+        ],
+        "hostStopped": true,
+        "checksCompleted": 7
+      },
+      {
+        "name": "events",
+        "status": "passed",
+        "exitCode": 0,
+        "timedOut": false,
+        "rescuedContainers": 0,
+        "hostPackage": {
+          "name": "@paperclipai/server",
+          "version": "2026.1207.0",
+          "entrySha256": "1d3d44275e84fffed2409fd855afa446e06dfd1037b430df60ff66751b60a2b7"
+        },
+        "pluginCommit": "18ec0aae6f85585e1b369ef3a7b3c03c1df0cebe",
+        "observedHostVersions": [
+          "2026.1207.0"
+        ],
+        "hostStopped": true,
+        "checksCompleted": 4
+      },
+      {
+        "name": "install",
+        "status": "passed",
+        "exitCode": 0,
+        "timedOut": false,
+        "rescuedContainers": 0,
+        "hostPackage": {
+          "name": "@paperclipai/server",
+          "version": "2026.1207.0",
+          "entrySha256": "1d3d44275e84fffed2409fd855afa446e06dfd1037b430df60ff66751b60a2b7"
+        },
+        "pluginCommit": "18ec0aae6f85585e1b369ef3a7b3c03c1df0cebe",
+        "observedHostVersions": [
+          "2026.1117.0",
+          "2026.1207.0"
+        ],
+        "hostStopped": true,
+        "migration": {
+          "from": "2026.1117.0",
+          "to": "2026.1207.0",
+          "evidenceRetained": true
+        },
+        "checksCompleted": 6
+      },
+      {
+        "name": "job-scope",
+        "status": "failed",
+        "exitCode": 1,
+        "timedOut": false,
+        "rescuedContainers": 0,
+        "hostPackage": {
+          "name": "@paperclipai/server",
+          "version": "2026.1207.0",
+          "entrySha256": "1d3d44275e84fffed2409fd855afa446e06dfd1037b430df60ff66751b60a2b7"
+        },
+        "pluginCommit": "18ec0aae6f85585e1b369ef3a7b3c03c1df0cebe",
+        "observedHostVersions": [
+          "2026.1207.0"
+        ],
+        "hostStopped": true,
+        "safeDiagnostic": {},
+        "failureSha256": "f9eca9b05e2fdb476af5be82ea07df62c06d7a92a44a63480894f5b4dd98bad4",
+        "checksCompleted": 1
+      },
+      {
+        "name": "run-tab",
+        "status": "blocked",
+        "exitCode": 1,
+        "timedOut": false,
+        "rescuedContainers": 0,
+        "hostPackage": {
+          "name": "@paperclipai/server",
+          "version": "2026.1207.0",
+          "entrySha256": "1d3d44275e84fffed2409fd855afa446e06dfd1037b430df60ff66751b60a2b7"
+        },
+        "pluginCommit": "18ec0aae6f85585e1b369ef3a7b3c03c1df0cebe",
+        "uiIndexSha256": "dba23b801ef17b85bdcd89ada2cddfca0c1d52f3ed9d8587791d010ba193e307",
+        "observedHostVersions": [
+          "2026.1207.0"
+        ],
+        "hostStopped": true,
+        "blocker": "Released host has no Kujo run detail tab; issue/default/Classic/project UI checks passed.",
+        "safeDiagnostic": {},
+        "failureSha256": "d499fad88ddeaf966c4c75a8d7d58cc705788009a05578064ddac458a89502ab",
+        "checksCompleted": 5
+      },
+      {
+        "name": "ui",
+        "status": "passed",
+        "exitCode": 0,
+        "timedOut": false,
+        "rescuedContainers": 0,
+        "hostPackage": {
+          "name": "@paperclipai/server",
+          "version": "2026.1207.0",
+          "entrySha256": "1d3d44275e84fffed2409fd855afa446e06dfd1037b430df60ff66751b60a2b7"
+        },
+        "pluginCommit": "18ec0aae6f85585e1b369ef3a7b3c03c1df0cebe",
+        "uiIndexSha256": "dba23b801ef17b85bdcd89ada2cddfca0c1d52f3ed9d8587791d010ba193e307",
+        "observedHostVersions": [
+          "2026.1207.0"
+        ],
+        "hostStopped": true,
+        "checksCompleted": 5
+      }
+    ],
+    "artifactSha256": {
+      "accountability.json": "a2421d25401ef1d24f29f5a8374745c64552e99b1208bc135cf68612b7cc8f9a",
+      "admission.json": "8d1ced2cde7e3b70f95328b371ea4390deed701bf95081919bf326bcdb1a3dee",
+      "assurance.json": "08c3064dc685ac2b2264b16fa6d389dc1787272f8562232b058dde73d1494863",
+      "baseline-admission.json": "d6c4a43c268ed4ae940879e87ece6adc3def67a8763f46050d44f87d69dab829",
+      "baseline-assurance.json": "426f6a67dbf8a3d9e7d30f466b9160d02df51602a698040447619ff2d4240b2f",
+      "baseline-job-scope.json": "2e7d074208c99287906aac1d84ea66c84d5c919036a4403d9ffc25281a4f7db9",
+      "baseline-workflows.json": "7a5be67fc27db9fd29635d23d28ddfc46c0f4954e970186189e3a2a4446c6bf1",
+      "broad.json": "05360be1e673f8992f83de8da1c833abd2f4b37148eccf59b4160c792222391b",
+      "connections.json": "6a40286bf02ce5aa0cee427d7d734ea77cf1c1d12fcfcba4ae6f7ce4e136f59a",
+      "core.json": "b502d0c53f68e762e0fb46e45765b63f7cce6add5cb90d18011e12f5af88685e",
+      "events.json": "f1d446617dda006138e10cbb79c05f677882594938cb20c7557d7d2d039a3fe3",
+      "install.json": "c1f611d473be77452200c2c5fbf635787c6ad7e0b32132ba9243c333ba842997",
+      "job-scope.json": "30e56131f1de5302f2d386347fcd8f06e325b67582ed427604cf466bce3b78bd",
+      "run-tab.json": "b867eadc4274e14e49075e7cda8f16819f1fdb3a1d0f5a9b980c30c798eb919c",
+      "summary.json": "cc5b9d388fd42a192c8320c4a2cac69218b0125f18d5fd3aa87448af94ba4a4a",
+      "ui.json": "ce3d2f6297be64b9a1e113d4d75d4179c41ebeeb8528233d61d464b7fb4b0a40"
+    }
+  },
+  "versionDistinctions": {
+    "originalCheckout": {
+      "configuredSdk": "2026.1117.0",
+      "installedSdk": "2026.1117.0",
+      "configuredRuntime": "1.8.1",
+      "installedRuntime": "1.8.1"
+    },
+    "publishedPlugin": {
+      "latest": "0.3.0",
+      "sdk": "2026.1106.0",
+      "runtime": "1.8.1",
+      "source": "https://registry.npmjs.org/@kujolang/paperclip/0.3.0"
+    },
+    "canonicalBaseline": {
+      "sdk": "2026.1117.0",
+      "runtime": "1.10.0"
+    },
+    "candidateFixture": {
+      "sdk": "2026.1207.0",
+      "runtime": "1.10.0"
+    }
+  },
+  "existingHostInspection": {
+    "sourceCommit": "edc9bbbba12029a9f055d94d58c5a545bb2aaaba",
+    "serverPackageMetadataVersion": "0.3.1",
+    "runningVersion": null,
+    "paperclipNodeProcessObserved": false,
+    "configuredMode": "local_trusted",
+    "exposure": "private",
+    "address": "127.0.0.1:3100",
+    "listenerObserved": false,
+    "databaseMode": "embedded-postgres",
+    "configurationSchemaVersion": 1,
+    "testedDisposableMode": "authenticated/private",
+    "persistentStateModified": false
+  },
+  "independentQuiescentWorkflow": {
+    "runId": 48339850906,
+    "head": "2106c550e998bd2686ba58c32fdbeb36039a5a87",
+    "summary": {
+      "baselineVersion": "2026.1117.0",
+      "targetVersion": "2026.1207.0",
+      "packs": [
+        {
+          "name": "workflows-quiescent",
+          "status": "passed",
+          "hostStopped": true
+        }
+      ],
+      "cleanup": {
+        "imageTag": true,
+        "hostFixtures": true
+      },
+      "status": "selected-packs-qualified-with-recorded-outcomes"
+    },
+    "packs": [
+      {
+        "name": "workflows-quiescent",
+        "status": "passed",
+        "exitCode": 0,
+        "timedOut": false,
+        "rescuedContainers": 0,
+        "jobObservationMode": "quiescent-host-jobs-diagnostic",
+        "productionBackgroundCompatibility": "not-qualified",
+        "hostPackage": {
+          "name": "@paperclipai/server",
+          "version": "2026.1207.0",
+          "entrySha256": "1d3d44275e84fffed2409fd855afa446e06dfd1037b430df60ff66751b60a2b7"
+        },
+        "pluginCommit": "2106c550e998bd2686ba58c32fdbeb36039a5a87",
+        "observedHostVersions": [
+          "2026.1207.0"
+        ],
+        "hostStopped": true,
+        "workflow": {
+          "jobObservationMode": "quiescent-host-jobs-diagnostic",
+          "productionBackgroundCompatibility": "not-qualified",
+          "scheduledObservations": [
+            {
+              "trigger": "schedule",
+              "status": "succeeded"
+            },
+            {
+              "trigger": "schedule",
+              "status": "succeeded"
+            }
+          ]
+        },
+        "checksCompleted": 7
+      }
+    ],
+    "artifactSha256": {
+      "summary.json": "e1cbd2ea8b5b87d2b1016365114c4a4673c69b441923ded92299657810a83d06",
+      "workflows-quiescent.json": "c1dcdc92557ea5239efc5718ab59f41da3c596385c6b21eb7026dde8ae9ede18"
+    }
+  },
+  "independentCredentialsAndScope": {
+    "runId": 48341374797,
+    "head": "24686a1e4700a5e56be6886a768d5a0e73a5e655",
+    "summary": {
+      "baselineVersion": "2026.1117.0",
+      "targetVersion": "2026.1207.0",
+      "packs": [
+        {
+          "name": "job-scope",
+          "status": "failed",
+          "hostStopped": true
+        },
+        {
+          "name": "baseline-job-scope",
+          "status": "failed",
+          "hostStopped": true
+        },
+        {
+          "name": "connections",
+          "status": "passed",
+          "hostStopped": true
+        },
+        {
+          "name": "assurance-quiescent",
+          "status": "passed",
+          "hostStopped": true
+        }
+      ],
+      "cleanup": {
+        "imageTag": true,
+        "hostFixtures": true
+      },
+      "status": "failed"
+    },
+    "packs": [
+      {
+        "name": "assurance-quiescent",
+        "status": "passed",
+        "exitCode": 0,
+        "timedOut": false,
+        "rescuedContainers": 0,
+        "jobObservationMode": "quiescent-host-jobs-diagnostic",
+        "productionBackgroundCompatibility": "not-qualified",
+        "hostPackage": {
+          "name": "@paperclipai/server",
+          "version": "2026.1207.0",
+          "entrySha256": "1d3d44275e84fffed2409fd855afa446e06dfd1037b430df60ff66751b60a2b7"
+        },
+        "pluginCommit": "24686a1e4700a5e56be6886a768d5a0e73a5e655",
+        "uiIndexSha256": "dba23b801ef17b85bdcd89ada2cddfca0c1d52f3ed9d8587791d010ba193e307",
+        "observedHostVersions": [
+          "2026.1207.0"
+        ],
+        "hostStopped": true,
+        "assurance": {
+          "mode": "full",
+          "jobObservationMode": "quiescent-host-jobs-diagnostic",
+          "productionBackgroundCompatibility": "not-qualified",
+          "status": "passed",
+          "records": [
+            {
+              "kind": "packwrite",
+              "label": "plan",
+              "state": "succeeded",
+              "classification": "plan-valid",
+              "history": "retained"
+            },
+            {
+              "kind": "muzzle",
+              "label": "workflow",
+              "state": "succeeded",
+              "classification": "passed",
+              "history": "retained"
+            },
+            {
+              "kind": "muzzle",
+              "label": "failed-workflow",
+              "state": "failed",
+              "classification": "failed",
+              "history": "retained"
+            },
+            {
+              "kind": "workcell",
+              "label": "contained-check",
+              "state": "succeeded",
+              "classification": "passed",
+              "history": "retained"
+            },
+            {
+              "kind": "lens",
+              "label": "intentional-browser-failure",
+              "state": "failed",
+              "classification": "failed",
+              "history": "retained"
+            },
+            {
+              "kind": "lens",
+              "label": "corrected-browser",
+              "state": "succeeded",
+              "classification": "passed",
+              "history": "retained"
+            }
+          ]
+        },
+        "agentCredentialSource": "host-run-token",
+        "team": [
+          {
+            "role": "lead",
+            "credentialSource": "host-run-token",
+            "state": "succeeded",
+            "classification": "plan-valid"
+          },
+          {
+            "role": "implementation",
+            "credentialSource": "host-run-token",
+            "state": "succeeded",
+            "classification": "passed"
+          },
+          {
+            "role": "testing",
+            "credentialSource": "host-run-token",
+            "state": "succeeded",
+            "classification": "passed"
+          },
+          {
+            "role": "review",
+            "credentialSource": "host-run-token",
+            "state": "succeeded",
+            "classification": "passed"
+          }
+        ],
+        "checksCompleted": 12
+      },
+      {
+        "name": "baseline-job-scope",
+        "status": "failed",
+        "exitCode": 1,
+        "timedOut": false,
+        "rescuedContainers": 0,
+        "hostPackage": {
+          "name": "@paperclipai/server",
+          "version": "2026.1117.0",
+          "entrySha256": "5771d438742d49d08e6340c5bd9950286928ab8312131e37bca99592bc30c624"
+        },
+        "pluginCommit": "24686a1e4700a5e56be6886a768d5a0e73a5e655",
+        "observedHostVersions": [
+          "2026.1117.0"
+        ],
+        "hostStopped": true,
+        "safeDiagnostic": {
+          "triggerReturnedRun": false,
+          "jobDiagnosticStatus": "observed",
+          "jobStatus": "active",
+          "jobRunCount": 1,
+          "jobRunStatus": "failed",
+          "jobTrigger": "manual",
+          "jobDurationMs": 12,
+          "jobErrorClass": "queue-reconciliation",
+          "jobErrorSha256": "6f1f9c4dfc101e4b31bcc06b7edf81b910a1904c1e547e86e890fdab516011d8",
+          "phase": "job-scope-control",
+          "controlSucceeded": false,
+          "invocationScopeDeniedCount": 0
+        },
+        "failureSha256": "09c74fef28a00a291f0a5971bb832d05d387843a83a5be0099bc90dcb5f6cbcb",
+        "checksCompleted": 1
+      },
+      {
+        "name": "connections",
+        "status": "passed",
+        "exitCode": 0,
+        "timedOut": false,
+        "rescuedContainers": 0,
+        "hostPackage": {
+          "name": "@paperclipai/server",
+          "version": "2026.1207.0",
+          "entrySha256": "1d3d44275e84fffed2409fd855afa446e06dfd1037b430df60ff66751b60a2b7"
+        },
+        "pluginCommit": "24686a1e4700a5e56be6886a768d5a0e73a5e655",
+        "observedHostVersions": [
+          "2026.1207.0"
+        ],
+        "hostStopped": true,
+        "checksCompleted": 7
+      },
+      {
+        "name": "job-scope",
+        "status": "failed",
+        "exitCode": 1,
+        "timedOut": false,
+        "rescuedContainers": 0,
+        "hostPackage": {
+          "name": "@paperclipai/server",
+          "version": "2026.1207.0",
+          "entrySha256": "1d3d44275e84fffed2409fd855afa446e06dfd1037b430df60ff66751b60a2b7"
+        },
+        "pluginCommit": "24686a1e4700a5e56be6886a768d5a0e73a5e655",
+        "observedHostVersions": [
+          "2026.1207.0"
+        ],
+        "hostStopped": true,
+        "safeDiagnostic": {
+          "triggerReturnedRun": false,
+          "jobDiagnosticStatus": "observed",
+          "jobStatus": "active",
+          "jobRunCount": 1,
+          "jobRunStatus": "failed",
+          "jobTrigger": "manual",
+          "jobDurationMs": 12,
+          "jobErrorClass": "queue-reconciliation",
+          "jobErrorSha256": "6f1f9c4dfc101e4b31bcc06b7edf81b910a1904c1e547e86e890fdab516011d8",
+          "phase": "job-scope-control",
+          "controlSucceeded": false,
+          "invocationScopeDeniedCount": 0
+        },
+        "failureSha256": "09c74fef28a00a291f0a5971bb832d05d387843a83a5be0099bc90dcb5f6cbcb",
+        "checksCompleted": 1
+      }
+    ],
+    "artifactSha256": {
+      "assurance-quiescent.json": "fb6ff13555990776dee74b496075aa5b4e264d3d41360597f785505f2e308f1a",
+      "baseline-job-scope.json": "bfd3425771e8dcf305b12f30983afdbc3e693c2e1d280fedcacf51cc2415d6fc",
+      "connections.json": "bd674b44a5a9e9c7c89f71da4f5164e826a5332113683e704c8bec83b48effda",
+      "job-scope.json": "9cbf111f691a67bc533275a515c8fe4f508bdcb09a6400941ba4553f23095665",
+      "summary.json": "a522c22c3955754958ee48b4b25e97f66876e9ff24003b726eb897a7654ace25"
+    }
+  },
+  "controlledScopeComparison": {
+    "runId": 48343716777,
+    "head": "2af1be05545c8f0f0b276d808c30cf4c0fb0dfaf",
+    "summary": {
+      "baselineVersion": "2026.1117.0",
+      "targetVersion": "2026.1207.0",
+      "packs": [
+        {
+          "name": "job-scope",
+          "status": "failed",
+          "hostStopped": true
+        },
+        {
+          "name": "baseline-job-scope",
+          "status": "passed",
+          "hostStopped": true
+        }
+      ],
+      "cleanup": {
+        "imageTag": true,
+        "hostFixtures": true
+      },
+      "status": "failed"
+    },
+    "packs": [
+      {
+        "name": "baseline-job-scope",
+        "status": "passed",
+        "exitCode": 0,
+        "timedOut": false,
+        "rescuedContainers": 0,
+        "hostPackage": {
+          "name": "@paperclipai/server",
+          "version": "2026.1117.0",
+          "entrySha256": "5771d438742d49d08e6340c5bd9950286928ab8312131e37bca99592bc30c624"
+        },
+        "pluginCommit": "2af1be05545c8f0f0b276d808c30cf4c0fb0dfaf",
+        "observedHostVersions": [
+          "2026.1117.0"
+        ],
+        "hostStopped": true,
+        "checksCompleted": 4
+      },
+      {
+        "name": "job-scope",
+        "status": "failed",
+        "exitCode": 1,
+        "timedOut": false,
+        "rescuedContainers": 0,
+        "hostPackage": {
+          "name": "@paperclipai/server",
+          "version": "2026.1207.0",
+          "entrySha256": "1d3d44275e84fffed2409fd855afa446e06dfd1037b430df60ff66751b60a2b7"
+        },
+        "pluginCommit": "2af1be05545c8f0f0b276d808c30cf4c0fb0dfaf",
+        "observedHostVersions": [
+          "2026.1207.0"
+        ],
+        "hostStopped": true,
+        "safeDiagnostic": {
+          "phase": "job-scope-overlap",
+          "controlSucceeded": true,
+          "jobRunStatus": "failed",
+          "state": "pending",
+          "invocationScopeDeniedCount": 1,
+          "rpcCode": -32005
+        },
+        "failureSha256": "1db00ef8042f71270c137c04977ab24c05d10ecddb58e4e009f4934a50294c46",
+        "checksCompleted": 3
+      }
+    ],
+    "artifactSha256": {
+      "baseline-job-scope.json": "5f8e54f5b12f20f3a9bab1ea82ed27181f50909095852bb26d0106b0bfc56d97",
+      "job-scope.json": "51708666b74dcfbaee2c660046259fcc2344e84c3c2b5606bc7a8588760871a1",
+      "summary.json": "db141274ebb571262ff5048f4c9c38eb7cfd256a44a241f4f84df7801a48793a"
+    }
+  },
+  "conclusion": {
+    "upgrade": "blocked",
+    "productionDeployment": "unchanged",
+    "normalConcurrentJobs": "failed on1207; matched1117 passed",
+    "controlledRpcCode": -32005,
+    "runDetailUi": "blocked: upstream outlet absent",
+    "nativeCapabilities": "passed in recorded ordinary or explicitly quiescent public-interface checks",
+    "signalboxCapture": "cap_63b07386-1234-4c6e-8f1c-50701e2c1474",
+    "signalboxSignal": "sig_f75925bd-f353-409d-bcdf-00dc0fd11cb1"
+  },
+  "evidenceFormat": "Selected sanitized artifact fields plus source-file SHA256; capability semantics and commands are in the companion Markdown report. No raw payloads or server logs."
+}
