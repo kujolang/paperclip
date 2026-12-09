@@ -326,6 +326,10 @@ try {
   const prepare = async (submissionId, mode = "complete") => (await action("prepare", { submissionId, mode })).data;
   const status = async id => (await action("status", { id })).data;
   const accept = async (record, options = {}) => (await call(`/issues/${issueId}/interactions/${record.interactionId}/accept`, { method: "POST", body: {}, ...options })).data;
+  if (process.env.KUJO_ACCEPTANCE_PACK === "job-scope") {
+    const { qualifyJobScope } = await import("./job-scope.mjs");
+    await qualifyJobScope({ call, action, prepare, accept, status, checks, json, waitUntil });
+  } else {
   const pending = await prepare("approval"); assert.equal(pending.state, "pending");
   assert.equal((await prepare("approval")).id, pending.id);
   const cards = (await call(`/issues/${issueId}/interactions`)).data;
@@ -507,6 +511,7 @@ try {
   checks.push("real PostgreSQL admits two running owners and keeps a third approved request pending");
   await json("receipts.json", { hostReceipt, succeeded, nativeReceipts, cancelled: await status(slow.id), afterRestart: await status(restartPending.id) });
   }
+  }
   const partialAssurance = process.env.KUJO_ACCEPTANCE_PACK === "assurance" && process.env.KUJO_ACCEPTANCE_ASSURANCE_MODE === "without-containers";
   evidence.status = partialAssurance ? "partial" : "passed";
   if (partialAssurance) evidence.blocked = ["Workcell execution/recovery and container implementation agent were explicitly excluded; see assurance.json"];
@@ -516,7 +521,7 @@ try {
   evidence.failure = String(error.message).slice(0, 1000);
   evidence.failureLocations = [...String(error.stack ?? "").matchAll(/scripts\/acceptance\/([a-z0-9-]+\.mjs:\d+:\d+)/g)].map(match => match[1]);
   // Accept only fixed diagnostic fields and code-shaped values; never payloads.
-  const allowed = new Set(["phase", "kind", "label", "state", "diagnostic", "classification", "nativeExitCode", "hasResult", "stage", "code", "jobStatus", "expected", "diagnosticCode", "exitCode", "durationMs", "history", "stdoutBytes", "stderrBytes", "nativeStatus", "nativeTimedOut", "nativeCancelled", "artifactCount", "jobDiagnosticStatus", "jobStatus", "jobRunCount", "jobRunStatus", "jobTrigger", "jobDurationMs", "jobErrorClass", "jobErrorSha256", "triggerReturnedRun"]);
+  const allowed = new Set(["phase", "kind", "label", "state", "diagnostic", "classification", "nativeExitCode", "hasResult", "stage", "code", "jobStatus", "expected", "diagnosticCode", "exitCode", "durationMs", "history", "stdoutBytes", "stderrBytes", "nativeStatus", "nativeTimedOut", "nativeCancelled", "artifactCount", "jobDiagnosticStatus", "jobStatus", "jobRunCount", "jobRunStatus", "jobTrigger", "jobDurationMs", "jobErrorClass", "jobErrorSha256", "triggerReturnedRun", "controlSucceeded", "invocationScopeDeniedCount", "rpcCode"]);
   const safe = value => Object.fromEntries(Object.entries(value ?? {}).filter(([key, item]) => allowed.has(key) && (typeof item === "boolean" || (typeof item === "number" && Number.isSafeInteger(item)) || (typeof item === "string" && /^[A-Za-z0-9_.:-]{1,100}$/.test(item)))));
   evidence.safeDiagnostic = safe(error.safeDiagnostic);
   process.exitCode = 1;

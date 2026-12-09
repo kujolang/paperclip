@@ -24,6 +24,9 @@ export async function qualifyAssuranceTeam({call,companyId,projectId,root,node,b
   const issue=role==='lead'?parent:delegatedAssignments.find(i=>i.role===role);
   assert.ok(issue,`Lead must create the native ${role} assignment`);entry.issueId=issue.id;
   const run=(await call(`/agents/${agent.id}/heartbeat/invoke`,{method:'POST',status:202,body:{reason:'assurance_team_qualification'}})).data;runs.push(run.id);
+  // Invoke accepts queued runs. Checkout and agent-scoped tools require the
+  // host to have actually started this process run; HTTP 202 is insufficient.
+  await waitUntil(async()=>{const observed=(await call(`/heartbeat-runs/${run.id}`)).data;return observed.status==='running';},60000);
   await call(`/issues/${issue.id}/checkout`,{method:'POST',token:key.token||key.key,runId:run.id,body:{agentId:agent.id,expectedStatuses:['backlog']}});
   const tool=role==='review'?'manage-evaluation':'manage-kujo-assurance';
   const parameters=role==='review'?{suite:'eval.json'}:{selection:role==='lead'?{kind:'packwrite',path:'agent'}:role==='implementation'?{kind:'workcell',path:'workcell.json'}:{kind:'lens',path:'browser.json',target}};

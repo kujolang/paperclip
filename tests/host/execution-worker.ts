@@ -52,7 +52,35 @@ const plugin = definePlugin({
         } catch (error) { await removeTree(directory); throw error; }
       },
     });
+    let invocationScopeDenied = 0;
+    let scopeHoldActive = false;
+    let releaseScopeHold: (() => void) | undefined;
+    ctx.actions.register("scope-diagnostic-fixture", async (_raw, actor) => {
+      if (!actor.companyId || actor.actor.type !== "user" || !actor.actor.userId || actor.actor.companyId !== actor.companyId) throw new Error("Authenticated board fixture identity required");
+      return { invocationScopeDenied, scopeHoldActive };
+    });
+    ctx.actions.register("hold-scope-fixture", async (_raw, actor) => {
+      if (!actor.companyId || actor.actor.type !== "user" || !actor.actor.userId || actor.actor.companyId !== actor.companyId) throw new Error("Authenticated board fixture identity required");
+      if (scopeHoldActive) throw new Error("Fixture scope is already held");
+      scopeHoldActive = true;
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      try {
+        await new Promise<void>(resolve => { releaseScopeHold = resolve; timer = setTimeout(resolve, 10_000); });
+        return { held: true };
+      } finally { clearTimeout(timer); scopeHoldActive = false; releaseScopeHold = undefined; }
+    });
+    ctx.actions.register("release-scope-fixture", async (_raw, actor) => {
+      if (!actor.companyId || actor.actor.type !== "user" || !actor.actor.userId || actor.actor.companyId !== actor.companyId) throw new Error("Authenticated board fixture identity required");
+      releaseScopeHold?.();
+      return { released: true };
+    });
     ctx.jobs.register("queued-execution-fixture", async () => {
+      // Diagnostic-only fixed read: no authority change, retry or private payload.
+      try { await ctx.db.query("SELECT 1 AS fixture_job_probe"); }
+      catch (error) {
+        if (typeof error === "object" && error !== null && "code" in error && error.code === -32005) invocationScopeDenied++;
+        throw error;
+      }
       const result = await service.drainQueued();
       if (result.errors) throw new Error("Queued fixture could not verify every submission");
     });

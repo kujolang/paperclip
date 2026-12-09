@@ -30,6 +30,7 @@ const env = {
 const browserCache = join(process.env.HOME, '.cache/ms-playwright');
 env.PLAYWRIGHT_BROWSERS_PATH = browserCache;
 const summary = { schemaVersion: 1, baselineVersion, targetVersion, hosts: {}, packs: [], cleanup: {} };
+let runledgerRoot;
 let active;
 let stage = 'initialization';
 let interrupted = false;
@@ -145,6 +146,25 @@ async function readOptional(path) {
   try { return JSON.parse(await readFile(path, 'utf8')); }
   catch (error) { if (error.code === 'ENOENT') return null; throw error; }
 }
+async function installTestRunledger() {
+  stage = 'runledger:fetch-pinned-test-producer';
+  const repository = 'https://github.com/kujolang/runledger.git';
+  // Verified against official main on 2026-12-09. This source is a CI-only
+  // receipt producer; plugin installation/runtime never fetches components.
+  const commit = '349fa4b9a34e6b46f5c62337211484a3b364332b';
+  const directory = join(owned, 'runledger-test-producer');
+  await mkdir(directory);
+  const git = args => checked('git', ['-c', 'core.hooksPath=/dev/null', '-C', directory, ...args], {
+    extra: { GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: '/dev/null', GIT_TERMINAL_PROMPT: '0' },
+  });
+  await git(['init', '--quiet']);
+  await git(['fetch', '--quiet', '--depth=1', repository, commit]);
+  await git(['checkout', '--quiet', '--detach', 'FETCH_HEAD']);
+  assert.equal(await git(['rev-parse', 'HEAD']), commit);
+  const entry = await readFile(join(directory, 'runledger.kujo'));
+  summary.testDependencies = { runledger: { repository, commit, entrySha256: createHash('sha256').update(entry).digest('hex'), mode: 'CI-only source; ledger writes use separate fixture directories' } };
+  return directory;
+}
 const projectUiCheck = 'actual host project Kujo detail tab renders and does not carry issue evidence across navigation';
 async function cleanupContainers(image) {
   const docker = ['--host', 'unix:///var/run/docker.sock'];
@@ -169,17 +189,18 @@ async function runPack(name, target, baseline, image) {
   const packTemp = await mkdtemp(join(owned, 'pack-'));
   const baselinePack = name.startsWith('baseline-');
   const selectedPack = baselinePack ? name.slice(9) : name;
+  if (selectedPack === 'assurance') assert.ok(runledgerRoot, 'Pinned RunLedger test producer unavailable');
   const runTab = selectedPack === 'run-tab';
   const extra = { TMPDIR: packTemp, KUJO_ACCEPTANCE_NPM_HOST: baselinePack ? baseline : target,
-    ...(selectedPack === 'admission' ? {} : { KUJO_ACCEPTANCE_PRODUCTION: '1', KUJO_ACCEPTANCE_PACK: runTab ? 'ui' : selectedPack }),
+    ...(['admission', 'job-scope'].includes(selectedPack) ? { ...(selectedPack === 'job-scope' ? { KUJO_ACCEPTANCE_PACK: 'job-scope' } : {}) } : { KUJO_ACCEPTANCE_PRODUCTION: '1', KUJO_ACCEPTANCE_PACK: runTab ? 'ui' : selectedPack }),
     ...(name === 'install' ? { KUJO_ACCEPTANCE_BASELINE_NPM_HOST: baseline } : {}),
     ...(runTab ? { KUJO_ACCEPTANCE_RUN_UI: '1' } : {}),
-    ...(name === 'assurance' ? { KUJO_ACCEPTANCE_ASSURANCE_MODE: 'full', KUJO_TEST_DOCKER_HOST: 'unix:///var/run/docker.sock', KUJO_TEST_IMAGE: image } : {}),
+    ...(selectedPack === 'assurance' ? { KUJO_ACCEPTANCE_ASSURANCE_MODE: 'full', KUJO_TEST_DOCKER_HOST: 'unix:///var/run/docker.sock', KUJO_TEST_IMAGE: image, KUJO_TEST_RUNLEDGER_ROOT: runledgerRoot } : {}),
   };
   // No fixture deletion or subsequent pack is safe until this exact harness
   // writes its shutdown acknowledgement, including early launch failures.
   safeToRemove = false;
-  const processResult = await command(process.execPath, ['scripts/acceptance/execution-host.mjs'], { extra, timeout: name === 'assurance' ? 600_000 : 300_000 });
+  const processResult = await command(process.execPath, ['scripts/acceptance/execution-host.mjs'], { extra, timeout: selectedPack === 'assurance' ? 600_000 : 300_000 });
   stage = `${name}:read-harness-evidence`;
   const roots = (await readdir(packTemp)).filter(name => name.startsWith('kujo-execution-host-'));
   assert.equal(roots.length, 1, 'Harness must create exactly one owned fixture');
@@ -193,7 +214,7 @@ async function runPack(name, target, baseline, image) {
     && /getByRole\('tab', \{ name: 'Kujo', exact: true \}\)/.test(result.failure ?? '')
     && /toBeVisible/.test(result.failure ?? '') && /element\(s\) not found/.test(result.failure ?? '');
   let rescuedContainers = 0;
-  if (name === 'assurance' && result.hostStopped === true) {
+  if (selectedPack === 'assurance' && result.hostStopped === true) {
     stage = `${name}:verify-container-cleanup`;
     safeToRemove = false;
     rescuedContainers = await cleanupContainers(image);
@@ -227,6 +248,8 @@ try {
   let baseline;
   try { baseline = await installHost('baseline', baselineVersion); }
   catch (error) { summary.hosts.baseline = { version: baselineVersion, status: 'installation-failed', diagnostic: diagnostic(error) }; }
+  try { runledgerRoot = await installTestRunledger(); }
+  catch (error) { summary.testDependencies = { runledger: { status: 'setup-failed', diagnostic: diagnostic(error) } }; }
   let image;
   try {
     stage = 'docker:prepare-fixture-image';
@@ -238,7 +261,7 @@ try {
     await checked('docker', [...docker, 'tag', image, imageTag]);
     summary.containerImage = image;
   } catch (error) { summary.containerSetup = { status: 'failed', diagnostic: diagnostic(error) }; }
-  for (const name of ['admission', 'baseline-admission', 'baseline-workflows', 'core', 'broad', 'accountability', 'events', 'connections', 'install', 'ui', 'run-tab', 'assurance']) {
+  for (const name of ['job-scope', 'baseline-job-scope', 'admission', 'baseline-admission', 'baseline-workflows', 'baseline-assurance', 'core', 'broad', 'accountability', 'events', 'connections', 'install', 'ui', 'run-tab', 'assurance']) {
     if (interrupted || !safeToRemove) {
       summary.packs.push({ name, status: 'blocked', category: interrupted ? 'interrupted' : 'prior-owned-host-shutdown-unconfirmed' });
       continue;
@@ -246,7 +269,7 @@ try {
     try {
       stage = `${name}:check-prerequisites`;
       assert.ok((name !== 'install' && !name.startsWith('baseline-')) || baseline, 'Baseline unavailable');
-      assert.ok(name !== 'assurance' || image, 'Docker fixture unavailable');
+      assert.ok(!name.endsWith('assurance') || image, 'Docker fixture unavailable');
       await runPack(name, target, baseline, image);
     } catch (error) {
       summary.packs.push({ name, status: 'failed', category: 'setup-or-evidence-failure', diagnostic: diagnostic(error) });
@@ -261,7 +284,7 @@ finally {
   }
   summary.cleanup.hostFixtures = safeToRemove && !interrupted;
   if (summary.cleanup.hostFixtures) await rm(inside(runnerTemp, owned), { recursive: true });
-  summary.status = !interrupted && summary.packs.length === 12 && summary.packs.every(pack => ['passed', 'blocked'].includes(pack.status)) && summary.cleanup.hostFixtures && summary.cleanup.imageTag !== false ? 'qualified-with-recorded-outcomes' : 'failed';
+  summary.status = !interrupted && summary.packs.length === 15 && summary.packs.every(pack => ['passed', 'blocked'].includes(pack.status)) && summary.cleanup.hostFixtures && summary.cleanup.imageTag !== false ? 'qualified-with-recorded-outcomes' : 'failed';
   await json('summary.json', summary);
   if (summary.status === 'failed') process.exitCode = 1;
 }
