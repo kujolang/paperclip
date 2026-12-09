@@ -18,20 +18,22 @@ export async function qualifyProductionConnections({ call, companyId, projectId,
   let runId;
   let connectionId;
   const outcomes = [];
+  const record = outcome => { outcomes.push(outcome); checks.push(`connections: ${outcome}`); };
   try {
-    runId = (await call(`/agents/${agent.id}/heartbeat/invoke`, { method: "POST", status: 202, body: { reason: "connection_qualification" } })).data.id;
+    const issue = (await call(`/companies/${companyId}/issues`, { method: "POST", status: 201, body: { title: "Connection scope fixture", projectId, assigneeAgentId: agent.id, status: "backlog" } })).data;
+    // Invoke forwards payload; wake-queue derives stored issue scope from it.
+    runId = (await call(`/agents/${agent.id}/heartbeat/invoke`, { method: "POST", status: 202, body: { reason: "connection_qualification", payload: { issueId: issue.id, projectId } } })).data.id;
     assert.ok(runId);
     // Invoke acknowledges queued work; the released gateway admits running runs only.
     await waitUntil(async () => (await call(`/heartbeat-runs/${runId}`)).data.status === "running", 30_000);
-    const issue = (await call(`/companies/${companyId}/issues`, { method: "POST", status: 201, body: { title: "Connection scope fixture", projectId, status: "backlog" } })).data;
-    await call(`/issues/${issue.id}/checkout`, { method: "POST", token, runId, body: { agentId: agent.id, expectedStatuses: ["backlog"] } });
+    await call(`/issues/${issue.id}/checkout`, { method: "POST", token, runId, body: { agentId: agent.id, expectedStatuses: ["backlog", "todo", "in_progress"] } });
     const listed = async () => (await call("/plugins/tools", { token, runId })).data;
     const execute = async (status = 200) => (await call("/plugins/tools/execute", { method: "POST", token, runId, status, body: {
       tool: name, parameters: { scope: "issue", issueId: issue.id }, runContext: { companyId, projectId, agentId: agent.id, runId },
     } })).data;
     assert.equal((await listed()).some(tool => tool.name === name), false);
     assert.equal((await execute(404)).reasonCode, "tool_not_found");
-    outcomes.push("uninstalled connection hides tool and authenticated execution returns404 tool_not_found");
+    record("uninstalled connection hides tool and authenticated execution returns404 tool_not_found");
     const activation = await ensureFixturePluginConnection({ call, companyId, hostVersion, waitUntil, allowCreate: true });
     assert.equal(activation.created, true);
     connectionId = activation.connection.id;
@@ -46,19 +48,25 @@ export async function qualifyProductionConnections({ call, companyId, projectId,
     assert.equal(result.error, undefined);
     assert.ok(result.data);
     assert.ok(Array.isArray(result.data.records));
-    outcomes.push("explicit fixture activation enables scoped read through real agent route");
+    record("explicit fixture activation enables scoped read through real agent route");
     try {
       await configure(allIds.filter(id => id !== entry.id));
       await waitUntil(async () => !(await listed()).some(tool => tool.name === name), 30_000);
       const off = await execute(403);
       assert.equal(off.decision, "deny");
-      outcomes.push("Off hides tool and denies authenticated execution");
+      record("Off hides tool and denies authenticated execution");
       await configure(allIds.filter(id => id !== entry.id), [entry.id]);
       await waitUntil(async () => (await listed()).some(tool => tool.name === name), 30_000);
-      const approval = await execute(403);
-      assert.equal(approval.decision, "require_approval");
+      // Approval creation throws409 before generic403 policy denial. Reject
+      // approval_path_missing and unrelated conflicts, rather than accepting409.
+      const approval = await execute(409);
+      assert.equal(approval.reasonCode, "approval_required");
       assert.ok(approval.invocationId);
-      outcomes.push("Ask-first exposes tool but requires approval without executing it");
+      assert.ok(approval.actionRequestId);
+      assert.ok(approval.interactionId);
+      assert.equal(approval.issueId, issue.id);
+      assert.equal(approval.tool, name);
+      record("Ask-first exposes tool but returns409 approval_required with scoped approval card and invocation IDs");
     } finally {
       await configure(allIds);
     }
@@ -77,7 +85,6 @@ export async function qualifyProductionConnections({ call, companyId, projectId,
   assert.equal(retained.connection.id, connectionId);
   const installs = (await call(`/tool-connections/${connectionId}/installs`)).data.installs;
   assert.equal(installs.filter(install => install.targetType === "company" && install.targetId === companyId).length, 1);
-  outcomes.push("restart retains one active connection and one company install; helper preserves existing access");
-  checks.push(...outcomes.map(outcome => `connections: ${outcome}`));
+  record("restart retains one active connection and one company install; helper preserves existing access");
   await json("connections.json", { schemaVersion: 1, hostVersion, connectionId, outcomes, scope: "Disposable no-auth plugin connection; actual agent public tool route; no approval executed and no external effects" });
 }

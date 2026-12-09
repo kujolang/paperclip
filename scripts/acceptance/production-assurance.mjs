@@ -30,14 +30,32 @@ export async function qualifyAssurance({call,companyId,projectId,issueId,root,no
  await waitUntil(async()=>{try{return !!(await action('manage-kujo-assurance',{operation:'inspect',selection:{kind:'packwrite',path:'agent'}})).plan;}catch{return false;}},60000);
  assert.equal((await action('kujo-acceptance',{operation:'status'})).status,'incomplete');
  const run=async(kind,path,label,expected='passed')=>{
+  let result;
+  try {
   const prepared=await action('manage-kujo-assurance',{operation:'prepare',selection:{kind,path,...(kind==='lens'?{target}:{})},submissionId:label});assert.equal(prepared.state,'pending');
   await action('manage-kujo-assurance',{operation:'start',id:prepared.id},{status:502});
   await call(`/issues/${issueId}/interactions/${prepared.interactionId}/accept`,{method:'POST',body:{}});
   await action('manage-kujo-assurance',{operation:'start',id:prepared.id});
   const jobs=(await call('/plugins/kujolang.paperclip/jobs')).data,job=jobs.find(x=>x.jobKey==='assurance-workflows');assert.ok(job);
   await call(`/plugins/kujolang.paperclip/jobs/${job.id}/trigger`,{method:'POST',body:{}}).catch(error=>{if(!String(error).includes('400 !== 200'))throw error;});
-  let result;await waitUntil(async()=>{result=await action('manage-kujo-assurance',{operation:'status',id:prepared.id});return !['preparing','pending','running','cancel_requested'].includes(result.state);},120000);
-  assert.equal(result.result?.classification,expected,JSON.stringify({kind,label,state:result.state,result:result.result?.stdout,stderr:result.result?.stderr,diagnostic:result.diagnostic}));assert.equal(result.history.status,'retained');records.push({kind,label,result});return result;
+  await waitUntil(async()=>{result=await action('manage-kujo-assurance',{operation:'status',id:prepared.id});return !['preparing','pending','running','cancel_requested'].includes(result.state);},120000);
+  assert.equal(result.result?.classification,expected,`Unexpected ${kind} fixture ${label} classification`);assert.equal(result.history.status,'retained');records.push({kind,label,result});
+  checks.push(`Native ${kind} fixture ${label}: ${expected} with retained history`);
+  return result;
+  } catch(error) {
+   // Only scalar state/codes from this deterministic fixture are publishable.
+   // Never attach stdout, stderr, paths, IDs, artifact contents or API payloads.
+   const token=value=>typeof value==='string'&&/^[a-zA-Z][a-zA-Z0-9_-]{0,79}$/.test(value)?value:null;
+   const integer=value=>Number.isSafeInteger(value)?value:null;
+   let native;
+   try { native=JSON.parse(result?.result?.stdout??''); } catch {}
+   error.safeDiagnostic={kind,label,expected,state:token(result?.state),classification:token(result?.result?.classification),diagnosticCode:token(result?.diagnostic),
+    exitCode:integer(result?.result?.exitCode),durationMs:integer(result?.result?.durationMs),history:token(result?.history?.status),
+    stdoutBytes:Buffer.byteLength(result?.result?.stdout??''),stderrBytes:Buffer.byteLength(result?.result?.stderr??''),
+    nativeStatus:token(native?.status),nativeExitCode:integer(native?.exit_code),nativeTimedOut:typeof native?.timed_out==='boolean'?native.timed_out:null,nativeCancelled:typeof native?.cancelled==='boolean'?native.cancelled:null,
+    artifactCount:Array.isArray(result?.result?.artifacts)?result.result.artifacts.length:0};
+   throw error;
+  }
  };
  await run('packwrite','agent','plan','plan-valid');await run('muzzle','check','workflow');
  await writeFile(join(workspace,'.muzzle/workflows/check.sh'),'#!/bin/sh\nprintf "retained failed workflow\\n"\nexit 7\n');

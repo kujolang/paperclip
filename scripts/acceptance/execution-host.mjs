@@ -468,8 +468,20 @@ try {
   const jobs = (await call("/plugins/kujolang.paperclip/jobs")).data;
   const job = jobs.find(item => item.jobKey === "queued-execution-fixture"); assert.ok(job);
   await call(`/plugins/kujolang.paperclip/jobs/${job.id}/trigger`, { method: "POST", body: {} });
-  await waitUntil(async () => (await status(queued.id)).state === "succeeded");
-  const queuedReceipt = await status(queued.id);
+  checks.push("queued start intent and scheduled job registration survive full host/database restart");
+  let queuedReceipt;
+  try {
+    await waitUntil(async () => {
+      queuedReceipt = await status(queued.id);
+      return !["preparing", "pending", "running", "cancel_requested"].includes(queuedReceipt.state);
+    });
+    assert.equal(queuedReceipt.state, "succeeded", "Queued fixture must succeed");
+  } catch (error) {
+    error.safeDiagnostic = { phase: "admission-queued-start", state: queuedReceipt?.state ?? null,
+      diagnostic: typeof queuedReceipt?.diagnostic === "string" && /^[A-Za-z0-9_.:-]{1,100}$/.test(queuedReceipt.diagnostic) ? queuedReceipt.diagnostic : null,
+      classification: queuedReceipt?.result?.classification ?? null, nativeExitCode: queuedReceipt?.result?.exitCode ?? null, hasResult: !!queuedReceipt?.result };
+    throw error;
+  }
   assert.equal((await status(cancelledQueue.id)).state, "cancelled");
   await json("queued-receipt.json", queuedReceipt);
   checks.push("explicit authenticated queue survives host/database restart; independent host job executes with fresh company scope and skips cancelled work");
@@ -502,6 +514,10 @@ try {
   // Error bodies may contain credentials; store only the assertion/operation message.
   evidence.failure = String(error.message).slice(0, 1000);
   evidence.failureLocations = [...String(error.stack ?? "").matchAll(/scripts\/acceptance\/([a-z0-9-]+\.mjs:\d+:\d+)/g)].map(match => match[1]);
+  // Accept only fixed diagnostic fields and code-shaped values; never payloads.
+  const allowed = new Set(["phase", "kind", "label", "state", "diagnostic", "classification", "nativeExitCode", "hasResult", "stage", "code", "jobStatus", "expected", "diagnosticCode", "exitCode", "durationMs", "history", "stdoutBytes", "stderrBytes", "nativeStatus", "nativeTimedOut", "nativeCancelled", "artifactCount"]);
+  const safe = value => Object.fromEntries(Object.entries(value ?? {}).filter(([key, item]) => allowed.has(key) && (typeof item === "boolean" || (typeof item === "number" && Number.isSafeInteger(item)) || (typeof item === "string" && /^[A-Za-z0-9_.:-]{1,100}$/.test(item)))));
+  evidence.safeDiagnostic = safe(error.safeDiagnostic);
   process.exitCode = 1;
 } finally {
   try { await stop(); evidence.hostStopped = true; }

@@ -17,14 +17,22 @@ export async function qualifyProductionWorkflows({ call, companyId, root, checks
   await action("start", { id: pending.id }, { status: 502 });
   await accept(pending);
   assert.equal((await action("start", { id: pending.id })).data.state, "pending");
+  checks.push("Dispatch rejects unapproved start, reconciles duplicate preparation and retains explicit human-approved queued intent");
   // Submitted intent, not an in-memory callback, must survive a full restart.
   await stop(); await start();
   let job;
   await waitUntil(async () => { try { job = (await call("/plugins/kujolang.paperclip/jobs")).data.find(item => item.jobKey === "dispatch-workflows"); return !!job; } catch { return false; } });
+  checks.push("Dispatch host job registration survives full host/database restart");
   // Exercise the production schedule itself, including post-restart registration.
+  const requireSucceeded = (result, phase) => {
+    if (result.state === "succeeded") return;
+    const error = new Error("Queued Dispatch did not succeed");
+    error.safeDiagnostic = { phase, state: result.state, diagnostic: typeof result.diagnostic === "string" && /^[A-Za-z0-9_.:-]{1,100}$/.test(result.diagnostic) ? result.diagnostic : null, classification: result.result?.classification ?? null, nativeExitCode: result.result?.exitCode ?? null, hasResult: !!result.result };
+    throw error;
+  };
   let result;
   await waitUntil(async () => { try { result = (await action("status", { id: pending.id })).data; return !["preparing", "pending", "running", "cancel_requested"].includes(result.state); } catch { return false; } }, 210000);
-  assert.equal(result.state, "succeeded", JSON.stringify(result));
+  requireSucceeded(result, "dispatch-start");
   const paused = (await action("observe", { id: pending.id })).data; assert.equal(paused.control.run_status, "paused");
   const decision = (await action("decide", { id: pending.id, decision: "approve", response: "Reviewed native checkpoint", submissionId: "decision" })).data;
   const reviewedDecision = JSON.parse(decision.plan.preview).command.decision;
@@ -33,7 +41,7 @@ export async function qualifyProductionWorkflows({ call, companyId, root, checks
   await accept(decision); await action("start", { id: decision.id });
   // Exercise the production schedule itself, including post-restart registration.
   await waitUntil(async () => { result = (await action("status", { id: decision.id })).data; return !["preparing", "pending", "running", "cancel_requested"].includes(result.state); }, 210000);
-  assert.equal(result.state, "succeeded", JSON.stringify(result));
+  requireSucceeded(result, "dispatch-decision");
   assert.equal(result.abilityReceipt.handler_id, "kujo.paperclip.workflow.host");
   assert.equal(result.history.status, "retained");
   const exported = (await call(route, { method: "POST", body: { companyId, key: "export-evidence", params: { entityType: "issue", entityId: issueId, evidenceId: result.history.outcomeId } } })).data.data;

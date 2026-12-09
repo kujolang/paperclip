@@ -206,7 +206,7 @@ async function runPack(name, target, baseline, image) {
     hostStopped: result.hostStopped, startedAt: result.startedAt, finishedAt: result.finishedAt,
     ...(result.hostUpgrade ? { migration: { from: result.hostUpgrade.from, to: result.hostUpgrade.to, evidenceRetained: result.hostUpgrade.evidenceRetained } } : {}),
     ...(knownMissingTab ? { blocker: 'Released host has no Kujo run detail tab; issue/default/Classic/project UI checks passed.' } : {}),
-    ...(result.failure ? { failureLocations: result.failureLocations, failureSha256: createHash('sha256').update(result.failure).digest('hex'), failureCategory: knownMissingTab ? 'missing-run-tab' : 'harness-assertion-or-operation',
+    ...(result.failure ? { safeDiagnostic: result.safeDiagnostic, failureLocations: result.failureLocations, failureSha256: createHash('sha256').update(result.failure).digest('hex'), failureCategory: knownMissingTab ? 'missing-run-tab' : 'harness-assertion-or-operation',
       lastCompletedCheck: result.checks.at(-1), ...(httpComparison ? { httpStatus: { actual: Number(httpComparison[1]), expected: Number(httpComparison[2]) } } : {}) } : {}),
   };
   const assurance = await readOptional(join(root, 'assurance.json'));
