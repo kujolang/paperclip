@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Align Lens admission with declared optional dependency pins and verify npm prefix recovery metadata. Record the December 9 compatibility sweep: Paperclip 2026.1207.0 remains blocked by an upstream concurrent job scope regression; retain SDK 2026.1117.0.
+
 - Update the bundled Kujo runtime to 1.10.0, Playwright to 1.65.1, and the optional axe-core browser checker to 4.14.1.
 
 - Recheck current issue assignment and human confirmation after preparing queued execution.
