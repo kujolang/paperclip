@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readJobDiagnostics } from "./job-diagnostics.mjs";
 
 /** Deterministic fixture-only comparison; never relaxes the host scope guard. */
 export async function qualifyJobScope({ call, action, prepare, accept, status, checks, json, waitUntil }) {
@@ -20,7 +21,13 @@ export async function qualifyJobScope({ call, action, prepare, accept, status, c
   };
   const control = await enqueue("scope-control");
   const first = await finishJob((await call(`/plugins/kujolang.paperclip/jobs/${job.id}/trigger`, { method: "POST", body: {} })).data);
-  assert.equal(first.status, "succeeded");
+  if (first.status !== "succeeded") {
+    const diagnostic = (await action("scope-diagnostic")).data;
+    const error = new Error("Quiescent queue control job did not succeed");
+    error.safeDiagnostic = { ...(await readJobDiagnostics(call, job)), phase: "job-scope-control", controlSucceeded: false,
+      invocationScopeDeniedCount: diagnostic.invocationScopeDenied, rpcCode: diagnostic.invocationScopeDenied > 0 ? -32005 : null };
+    throw error;
+  }
   assert.equal((await status(control.id)).state, "succeeded");
   checks.push("job-scope control: approved queue completes when only public scheduler metadata is polled");
   const concurrent = await enqueue("scope-overlap");

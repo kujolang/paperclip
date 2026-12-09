@@ -32,7 +32,21 @@ let shutdown: (() => Promise<void>) | undefined;
 const plugin = definePlugin({
   async setup(ctx) {
     const config = parsePluginConfig({});
-    const service = createExecutionCoordinator(ctx, {
+    let invocationScopeDenied = 0;
+    const observedDb = new Proxy(ctx.db, {
+      get(target, property, receiver) {
+        const value = Reflect.get(target, property, receiver);
+        if ((property !== "query" && property !== "execute") || typeof value !== "function") return value;
+        return async (...args: unknown[]) => {
+          try { return await Reflect.apply(value, target, args); }
+          catch (error) {
+            if (typeof error === "object" && error !== null && "code" in error && error.code === -32005) invocationScopeDenied++;
+            throw error;
+          }
+        };
+      },
+    });
+    const service = createExecutionCoordinator(new Proxy(ctx, { get(target, property, receiver) { return property === "db" ? observedDb : Reflect.get(target, property, receiver); } }), {
       async materialize(scope, plan, signal) {
         const workspace = await resolveWorkspace(ctx, { entityType: "issue", entityId: scope.issueId, companyId: scope.companyId });
         if (workspace.id !== plan.workspaceId || workspace.projectId !== plan.projectId || plan.workspaceDigest !== evidenceDigest({ id: workspace.id, path: workspace.path })) return null;
@@ -52,7 +66,6 @@ const plugin = definePlugin({
         } catch (error) { await removeTree(directory); throw error; }
       },
     });
-    let invocationScopeDenied = 0;
     let scopeHoldActive = false;
     let releaseScopeHold: (() => void) | undefined;
     ctx.actions.register("scope-diagnostic-fixture", async (_raw, actor) => {
@@ -75,12 +88,6 @@ const plugin = definePlugin({
       return { released: true };
     });
     ctx.jobs.register("queued-execution-fixture", async () => {
-      // Diagnostic-only fixed read: no authority change, retry or private payload.
-      try { await ctx.db.query("SELECT 1 AS fixture_job_probe"); }
-      catch (error) {
-        if (typeof error === "object" && error !== null && "code" in error && error.code === -32005) invocationScopeDenied++;
-        throw error;
-      }
       const result = await service.drainQueued();
       if (result.errors) throw new Error("Queued fixture could not verify every submission");
     });
