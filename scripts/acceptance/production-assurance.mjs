@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readJobDiagnostics } from './job-diagnostics.mjs';
 import { cp, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import { createServer } from 'node:http';
@@ -30,14 +31,14 @@ export async function qualifyAssurance({call,companyId,projectId,issueId,root,no
  await waitUntil(async()=>{try{return !!(await action('manage-kujo-assurance',{operation:'inspect',selection:{kind:'packwrite',path:'agent'}})).plan;}catch{return false;}},60000);
  assert.equal((await action('kujo-acceptance',{operation:'status'})).status,'incomplete');
  const run=async(kind,path,label,expected='passed')=>{
-  let result;
+  let result,job,triggerResult;
   try {
   const prepared=await action('manage-kujo-assurance',{operation:'prepare',selection:{kind,path,...(kind==='lens'?{target}:{})},submissionId:label});assert.equal(prepared.state,'pending');
   await action('manage-kujo-assurance',{operation:'start',id:prepared.id},{status:502});
   await call(`/issues/${issueId}/interactions/${prepared.interactionId}/accept`,{method:'POST',body:{}});
   await action('manage-kujo-assurance',{operation:'start',id:prepared.id});
-  const jobs=(await call('/plugins/kujolang.paperclip/jobs')).data,job=jobs.find(x=>x.jobKey==='assurance-workflows');assert.ok(job);
-  await call(`/plugins/kujolang.paperclip/jobs/${job.id}/trigger`,{method:'POST',body:{}}).catch(error=>{if(!String(error).includes('400 !== 200'))throw error;});
+  const jobs=(await call('/plugins/kujolang.paperclip/jobs')).data;job=jobs.find(x=>x.jobKey==='assurance-workflows');assert.ok(job);
+  triggerResult=(await call(`/plugins/kujolang.paperclip/jobs/${job.id}/trigger`,{method:'POST',body:{}}).catch(error=>{if(!String(error).includes('400 !== 200'))throw error;}))?.data;
   await waitUntil(async()=>{result=await action('manage-kujo-assurance',{operation:'status',id:prepared.id});return !['preparing','pending','running','cancel_requested'].includes(result.state);},120000);
   assert.equal(result.result?.classification,expected,`Unexpected ${kind} fixture ${label} classification`);assert.equal(result.history.status,'retained');records.push({kind,label,result});
   checks.push(`Native ${kind} fixture ${label}: ${expected} with retained history`);
@@ -49,7 +50,7 @@ export async function qualifyAssurance({call,companyId,projectId,issueId,root,no
    const integer=value=>Number.isSafeInteger(value)?value:null;
    let native;
    try { native=JSON.parse(result?.result?.stdout??''); } catch {}
-   error.safeDiagnostic={kind,label,expected,state:token(result?.state),classification:token(result?.result?.classification),diagnosticCode:token(result?.diagnostic),
+   error.safeDiagnostic={...(await readJobDiagnostics(call,job,triggerResult)),kind,label,expected,state:token(result?.state),classification:token(result?.result?.classification),diagnosticCode:token(result?.diagnostic),
     exitCode:integer(result?.result?.exitCode),durationMs:integer(result?.result?.durationMs),history:token(result?.history?.status),
     stdoutBytes:Buffer.byteLength(result?.result?.stdout??''),stderrBytes:Buffer.byteLength(result?.result?.stderr??''),
     nativeStatus:token(native?.status),nativeExitCode:integer(native?.exit_code),nativeTimedOut:typeof native?.timed_out==='boolean'?native.timed_out:null,nativeCancelled:typeof native?.cancelled==='boolean'?native.cancelled:null,

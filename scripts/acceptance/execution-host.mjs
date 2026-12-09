@@ -1,5 +1,6 @@
 /** Opt-in live host qualification. Never connects to an existing Paperclip instance. */
 import assert from "node:assert/strict";
+import { readJobDiagnostics } from "./job-diagnostics.mjs";
 import { spawn, execFileSync } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
 import { once } from "node:events";
@@ -467,7 +468,7 @@ try {
   await waitUntil(async () => { try { return (await status(queued.id)).startRequestedAt === submitted.startRequestedAt; } catch { return false; } });
   const jobs = (await call("/plugins/kujolang.paperclip/jobs")).data;
   const job = jobs.find(item => item.jobKey === "queued-execution-fixture"); assert.ok(job);
-  await call(`/plugins/kujolang.paperclip/jobs/${job.id}/trigger`, { method: "POST", body: {} });
+  const queueTrigger = (await call(`/plugins/kujolang.paperclip/jobs/${job.id}/trigger`, { method: "POST", body: {} })).data;
   checks.push("queued start intent and scheduled job registration survive full host/database restart");
   let queuedReceipt;
   try {
@@ -477,7 +478,7 @@ try {
     });
     assert.equal(queuedReceipt.state, "succeeded", "Queued fixture must succeed");
   } catch (error) {
-    error.safeDiagnostic = { phase: "admission-queued-start", state: queuedReceipt?.state ?? null,
+    error.safeDiagnostic = { ...(await readJobDiagnostics(call, job, queueTrigger)), phase: "admission-queued-start", state: queuedReceipt?.state ?? null,
       diagnostic: typeof queuedReceipt?.diagnostic === "string" && /^[A-Za-z0-9_.:-]{1,100}$/.test(queuedReceipt.diagnostic) ? queuedReceipt.diagnostic : null,
       classification: queuedReceipt?.result?.classification ?? null, nativeExitCode: queuedReceipt?.result?.exitCode ?? null, hasResult: !!queuedReceipt?.result };
     throw error;
@@ -515,7 +516,7 @@ try {
   evidence.failure = String(error.message).slice(0, 1000);
   evidence.failureLocations = [...String(error.stack ?? "").matchAll(/scripts\/acceptance\/([a-z0-9-]+\.mjs:\d+:\d+)/g)].map(match => match[1]);
   // Accept only fixed diagnostic fields and code-shaped values; never payloads.
-  const allowed = new Set(["phase", "kind", "label", "state", "diagnostic", "classification", "nativeExitCode", "hasResult", "stage", "code", "jobStatus", "expected", "diagnosticCode", "exitCode", "durationMs", "history", "stdoutBytes", "stderrBytes", "nativeStatus", "nativeTimedOut", "nativeCancelled", "artifactCount"]);
+  const allowed = new Set(["phase", "kind", "label", "state", "diagnostic", "classification", "nativeExitCode", "hasResult", "stage", "code", "jobStatus", "expected", "diagnosticCode", "exitCode", "durationMs", "history", "stdoutBytes", "stderrBytes", "nativeStatus", "nativeTimedOut", "nativeCancelled", "artifactCount", "jobDiagnosticStatus", "jobStatus", "jobRunCount", "jobRunStatus", "jobTrigger", "jobDurationMs", "jobErrorClass", "jobErrorSha256", "triggerReturnedRun"]);
   const safe = value => Object.fromEntries(Object.entries(value ?? {}).filter(([key, item]) => allowed.has(key) && (typeof item === "boolean" || (typeof item === "number" && Number.isSafeInteger(item)) || (typeof item === "string" && /^[A-Za-z0-9_.:-]{1,100}$/.test(item)))));
   evidence.safeDiagnostic = safe(error.safeDiagnostic);
   process.exitCode = 1;

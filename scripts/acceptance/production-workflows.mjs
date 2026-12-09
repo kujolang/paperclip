@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readJobDiagnostics } from "./job-diagnostics.mjs";
 import { chmod, mkdir, readdir } from "node:fs/promises";
 import { join } from "node:path";
 export async function qualifyProductionWorkflows({ call, companyId, root, checks, json, stop, start, waitUntil }) {
@@ -24,15 +25,20 @@ export async function qualifyProductionWorkflows({ call, companyId, root, checks
   await waitUntil(async () => { try { job = (await call("/plugins/kujolang.paperclip/jobs")).data.find(item => item.jobKey === "dispatch-workflows"); return !!job; } catch { return false; } });
   checks.push("Dispatch host job registration survives full host/database restart");
   // Exercise the production schedule itself, including post-restart registration.
-  const requireSucceeded = (result, phase) => {
+  const requireSucceeded = async (result, phase) => {
     if (result.state === "succeeded") return;
     const error = new Error("Queued Dispatch did not succeed");
-    error.safeDiagnostic = { phase, state: result.state, diagnostic: typeof result.diagnostic === "string" && /^[A-Za-z0-9_.:-]{1,100}$/.test(result.diagnostic) ? result.diagnostic : null, classification: result.result?.classification ?? null, nativeExitCode: result.result?.exitCode ?? null, hasResult: !!result.result };
+    error.safeDiagnostic = { ...(await readJobDiagnostics(call, job)), phase, state: result.state, diagnostic: typeof result.diagnostic === "string" && /^[A-Za-z0-9_.:-]{1,100}$/.test(result.diagnostic) ? result.diagnostic : null, classification: result.result?.classification ?? null, nativeExitCode: result.result?.exitCode ?? null, hasResult: !!result.result };
     throw error;
   };
   let result;
+  try {
   await waitUntil(async () => { try { result = (await action("status", { id: pending.id })).data; return !["preparing", "pending", "running", "cancel_requested"].includes(result.state); } catch { return false; } }, 210000);
-  requireSucceeded(result, "dispatch-start");
+  } catch (error) {
+    error.safeDiagnostic = { ...(await readJobDiagnostics(call, job)), phase: "dispatch-start-poll", state: result?.state ?? null, hasResult: !!result?.result };
+    throw error;
+  }
+  await requireSucceeded(result, "dispatch-start");
   const paused = (await action("observe", { id: pending.id })).data; assert.equal(paused.control.run_status, "paused");
   const decision = (await action("decide", { id: pending.id, decision: "approve", response: "Reviewed native checkpoint", submissionId: "decision" })).data;
   const reviewedDecision = JSON.parse(decision.plan.preview).command.decision;
@@ -41,7 +47,7 @@ export async function qualifyProductionWorkflows({ call, companyId, root, checks
   await accept(decision); await action("start", { id: decision.id });
   // Exercise the production schedule itself, including post-restart registration.
   await waitUntil(async () => { result = (await action("status", { id: decision.id })).data; return !["preparing", "pending", "running", "cancel_requested"].includes(result.state); }, 210000);
-  requireSucceeded(result, "dispatch-decision");
+  await requireSucceeded(result, "dispatch-decision");
   assert.equal(result.abilityReceipt.handler_id, "kujo.paperclip.workflow.host");
   assert.equal(result.history.status, "retained");
   const exported = (await call(route, { method: "POST", body: { companyId, key: "export-evidence", params: { entityType: "issue", entityId: issueId, evidenceId: result.history.outcomeId } } })).data.data;

@@ -167,9 +167,11 @@ async function cleanupContainers(image) {
 async function runPack(name, target, baseline, image) {
   stage = `${name}:execute-harness`;
   const packTemp = await mkdtemp(join(owned, 'pack-'));
-  const runTab = name === 'run-tab';
-  const extra = { TMPDIR: packTemp, KUJO_ACCEPTANCE_NPM_HOST: target,
-    ...(name === 'admission' ? {} : { KUJO_ACCEPTANCE_PRODUCTION: '1', KUJO_ACCEPTANCE_PACK: runTab ? 'ui' : name }),
+  const baselinePack = name.startsWith('baseline-');
+  const selectedPack = baselinePack ? name.slice(9) : name;
+  const runTab = selectedPack === 'run-tab';
+  const extra = { TMPDIR: packTemp, KUJO_ACCEPTANCE_NPM_HOST: baselinePack ? baseline : target,
+    ...(selectedPack === 'admission' ? {} : { KUJO_ACCEPTANCE_PRODUCTION: '1', KUJO_ACCEPTANCE_PACK: runTab ? 'ui' : selectedPack }),
     ...(name === 'install' ? { KUJO_ACCEPTANCE_BASELINE_NPM_HOST: baseline } : {}),
     ...(runTab ? { KUJO_ACCEPTANCE_RUN_UI: '1' } : {}),
     ...(name === 'assurance' ? { KUJO_ACCEPTANCE_ASSURANCE_MODE: 'full', KUJO_TEST_DOCKER_HOST: 'unix:///var/run/docker.sock', KUJO_TEST_IMAGE: image } : {}),
@@ -236,14 +238,14 @@ try {
     await checked('docker', [...docker, 'tag', image, imageTag]);
     summary.containerImage = image;
   } catch (error) { summary.containerSetup = { status: 'failed', diagnostic: diagnostic(error) }; }
-  for (const name of ['admission', 'core', 'broad', 'accountability', 'events', 'connections', 'install', 'ui', 'run-tab', 'assurance']) {
+  for (const name of ['admission', 'baseline-admission', 'baseline-workflows', 'core', 'broad', 'accountability', 'events', 'connections', 'install', 'ui', 'run-tab', 'assurance']) {
     if (interrupted || !safeToRemove) {
       summary.packs.push({ name, status: 'blocked', category: interrupted ? 'interrupted' : 'prior-owned-host-shutdown-unconfirmed' });
       continue;
     }
     try {
       stage = `${name}:check-prerequisites`;
-      assert.ok(name !== 'install' || baseline, 'Baseline unavailable');
+      assert.ok((name !== 'install' && !name.startsWith('baseline-')) || baseline, 'Baseline unavailable');
       assert.ok(name !== 'assurance' || image, 'Docker fixture unavailable');
       await runPack(name, target, baseline, image);
     } catch (error) {
@@ -259,7 +261,7 @@ finally {
   }
   summary.cleanup.hostFixtures = safeToRemove && !interrupted;
   if (summary.cleanup.hostFixtures) await rm(inside(runnerTemp, owned), { recursive: true });
-  summary.status = !interrupted && summary.packs.length === 10 && summary.packs.every(pack => ['passed', 'blocked'].includes(pack.status)) && summary.cleanup.hostFixtures && summary.cleanup.imageTag !== false ? 'qualified-with-recorded-outcomes' : 'failed';
+  summary.status = !interrupted && summary.packs.length === 12 && summary.packs.every(pack => ['passed', 'blocked'].includes(pack.status)) && summary.cleanup.hostFixtures && summary.cleanup.imageTag !== false ? 'qualified-with-recorded-outcomes' : 'failed';
   await json('summary.json', summary);
   if (summary.status === 'failed') process.exitCode = 1;
 }
