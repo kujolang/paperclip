@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Qualify the exact Paperclip SDK/shared2026.1214.0 release in disposable hosts. Extend public gateway regression coverage for company, agent, run and project-context denials, including authentic projectless execution. Deployment remains gated by live background-job and run-detail results.
+
 - Read Lens dependency admission versions from the package pins so supported Playwright and axe updates remain usable; retain exact installed-version validation.
 
 - Preserve global-prefix recovery verification with npm 11.20 root metadata and canonical temporary paths; the real prefix remains read-only.

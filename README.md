@@ -10,7 +10,7 @@ Kujo helps Paperclip agents choose useful context, review changes, and save clea
 failure evidence. It runs locally inside Paperclip and works in the current task view.
 You do not need the Classic Task Interface.
 
-**Upgrade candidate:** Paperclip `2026.1207.0` is not yet qualified for queued Kujo workflows. Matched live tests pass on1117 and fail on1207; retain an existing deployment until the [background-job blocker](docs/COMPATIBILITY_SWEEP_2026_12_09.md#background-job-regression) is resolved. This branch does not publish or deploy an upgrade.
+**Upgrade candidate:** Paperclip `2026.1214.0` is blocked for production promotion. Live1214 tests reproduce the job-scope failure while matched1117 controls pass; retain an existing validated deployment until the [current sweep](docs/COMPATIBILITY_SWEEP_2026_12_16.md) records an authorization-preserving fix. This branch does not publish or deploy an upgrade.
 
 ## Install in 30 seconds
 
@@ -31,10 +31,10 @@ changing permissions; reinstalling the plugin does not replace this access revie
 
 Restart Paperclip if it is already running, then open an issue. The Kujo workspace
 appears in the task view. You can also open the **Kujo** tab on project and issue
-detail pages where the host exposes detail tabs. Paperclip `2026.1207.0` does not
+detail pages where the host exposes detail tabs. Paperclip `2026.1214.0` does not
 mount plugin tabs on its run page, so the run evidence panel is unavailable there.
 The plugin retains its read-only run component and agent run-evidence tools; see
-[the observed host limitation](docs/COMPATIBILITY_SWEEP_2026_12_09.md).
+[the observed host limitation](docs/COMPATIBILITY_SWEEP_2026_12_16.md).
 An independently tested host repair is available in a fork branch; see
 [run-tab repair and prefix recovery](docs/RUN_TAB_RECOVERY_2026_11_12.md).
 It has not been released upstream or deployed to an existing host.
@@ -271,8 +271,8 @@ recommended agent sequence.
 
 | Package | Version |
 | --- | --- |
-| Paperclip host | Minimum `2026.1012.0`; stable `2026.1207.0` sweep target; isolated authenticated outcomes recorded separately; see the [sweep results and limits](docs/COMPATIBILITY_SWEEP_2026_12_09.md) |
-| `@paperclipai/plugin-sdk` | `2026.1207.0` |
+| Paperclip host | Minimum `2026.1012.0`; stable `2026.1214.0` sweep target; isolated authenticated outcomes recorded separately; see the [sweep results and limits](docs/COMPATIBILITY_SWEEP_2026_12_09.md) |
+| `@paperclipai/plugin-sdk` | `2026.1214.0` |
 | `@kujolang/kujo-runtime` | `1.10.0` |
 | Node.js | `>=24.22.1 <25` or `>=26.12.1` |
 
