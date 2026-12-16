@@ -103,7 +103,9 @@ export async function qualifyProductionConnections({ call, companyId, projectId,
     await call(`/issues/${projectless.id}/checkout`, { method: "POST", token, runId, body: {
       agentId: agent.id, expectedStatuses: ["backlog", "todo", "in_progress"],
     } });
-    const projectlessBody = { tool: name, parameters: { scope: "issue", issueId: projectless.id },
+    // Issue evidence requires a project in Kujo; run evidence is the
+    // supported projectless positive control and still uses the bound issue.
+    const projectlessBody = { tool: name, parameters: { scope: "run" },
       runContext: { companyId, agentId: agent.id, runId } };
     const mismatched = (await call("/plugins/tools/execute", { method: "POST", token, runId, status: 403,
       body: { ...projectlessBody, runContext: { ...projectlessBody.runContext, projectId } },
@@ -112,7 +114,7 @@ export async function qualifyProductionConnections({ call, companyId, projectId,
     const allowedProjectless = (await call("/plugins/tools/execute", { method: "POST", token, runId, body: projectlessBody })).data;
     assert.equal(allowedProjectless.result.error, undefined);
     assert.ok(Array.isArray(allowedProjectless.result.data.records));
-    record("projectless issue rejects an injected same-company project and accepts its authentic projectless context");
+    record("projectless issue rejects an injected same-company project; authentic run evidence accepts projectless context");
   } finally {
     try { if (runId) await call(`/heartbeat-runs/${runId}/cancel`, { method: "POST", body: {} }); }
     finally { await call(`/agents/${agent.id}/keys/${key.id}`, { method: "DELETE" }); }
