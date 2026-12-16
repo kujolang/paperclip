@@ -258,41 +258,20 @@
         {
           "name": "accountability",
           "status": "passed",
-          "exitCode": 0,
-          "timedOut": false,
+          "hostStopped": true,
           "rescuedContainers": 0,
-          "hostPackage": {
-            "name": "@paperclipai/server",
-            "version": "2026.1214.0",
-            "entrySha256": "7f6d0327643f8fed5f20d510a20068c100d18aae7911f78cddb5eff78ac6f701"
-          },
-          "pluginCommit": "61df2fb886d30c14fb28968b8c0b49039498c0ad",
-          "observedHostVersions": [
-            "2026.1214.0"
-          ],
+          "timedOut": false,
           "checks": [
             "fresh authenticated instance and local worker installation",
             "accountability: four real host agents with hierarchy and parent-child assignments import distinct native RunLedger failed/corrected records with host attribution; forged identities rejected; all eight records survive full host/database restart"
-          ],
-          "hostStopped": true,
-          "startedAt": "2026-12-16T14:20:30.365Z",
-          "finishedAt": "2026-12-16T14:20:51.490Z"
+          ]
         },
         {
           "name": "admission",
           "status": "failed",
-          "exitCode": 1,
-          "timedOut": false,
+          "hostStopped": true,
           "rescuedContainers": 0,
-          "hostPackage": {
-            "name": "@paperclipai/server",
-            "version": "2026.1214.0",
-            "entrySha256": "7f6d0327643f8fed5f20d510a20068c100d18aae7911f78cddb5eff78ac6f701"
-          },
-          "pluginCommit": "61df2fb886d30c14fb28968b8c0b49039498c0ad",
-          "observedHostVersions": [
-            "2026.1214.0"
-          ],
+          "timedOut": false,
           "checks": [
             "fresh authenticated instance and local worker installation",
             "duplicate prepare reconciles one card; unauthenticated and unapproved start denied",
@@ -310,9 +289,6 @@
             "full authenticated host/database restart preserves session, pending card, cancellation and terminal result",
             "queued start intent and scheduled job registration survive full host/database restart"
           ],
-          "hostStopped": true,
-          "startedAt": "2026-12-16T14:09:31.356Z",
-          "finishedAt": "2026-12-16T14:10:29.438Z",
           "safeDiagnostic": {
             "triggerReturnedRun": true,
             "jobDiagnosticStatus": "observed",
@@ -332,27 +308,14 @@
             "execution-host.mjs:484:5"
           ],
           "failureSha256": "ca67be8c5e3e76a779d3e0dc36c27a60bf70d846c235ec94a507742765ee388e",
-          "failureCategory": "harness-assertion-or-operation",
-          "lastCompletedCheck": "queued start intent and scheduled job registration survive full host/database restart"
+          "failureCategory": "harness-assertion-or-operation"
         },
         {
           "name": "assurance-quiescent",
           "status": "passed",
-          "exitCode": 0,
-          "timedOut": false,
+          "hostStopped": true,
           "rescuedContainers": 0,
-          "jobObservationMode": "quiescent-host-jobs-diagnostic",
-          "productionBackgroundCompatibility": "not-qualified",
-          "hostPackage": {
-            "name": "@paperclipai/server",
-            "version": "2026.1214.0",
-            "entrySha256": "7f6d0327643f8fed5f20d510a20068c100d18aae7911f78cddb5eff78ac6f701"
-          },
-          "pluginCommit": "61df2fb886d30c14fb28968b8c0b49039498c0ad",
-          "uiIndexSha256": "ed2ba50b7b55edc855a2b423886e3a92826a0574f2f63b4d49206824b8282efe",
-          "observedHostVersions": [
-            "2026.1214.0"
-          ],
+          "timedOut": false,
           "checks": [
             "fresh authenticated instance and local worker installation",
             "Assurance job observation: quiescent-host-jobs-diagnostic; excludes concurrent plugin status polling; does not qualify production background compatibility",
@@ -367,112 +330,18 @@
             "Native delegated evidence: 52 actual issues across bounded 50/2 API and browser pages, no omissions/duplicates, stale cursor rejected after membership change",
             "Real authenticated Paperclip: PackWrite, Muzzle, Workcell, Lens fail/corrected pass, stale acceptance, explicit native human waiver, cancellation, metadata import, delegation and restart persistence"
           ],
-          "hostStopped": true,
-          "startedAt": "2026-12-16T14:25:14.804Z",
-          "finishedAt": "2026-12-16T14:26:13.867Z",
-          "assurance": {
-            "mode": "full",
-            "jobObservationMode": "quiescent-host-jobs-diagnostic",
-            "productionBackgroundCompatibility": "not-qualified",
-            "status": "passed",
-            "records": [
-              {
-                "kind": "packwrite",
-                "label": "plan",
-                "state": "succeeded",
-                "classification": "plan-valid",
-                "history": "retained"
-              },
-              {
-                "kind": "muzzle",
-                "label": "workflow",
-                "state": "succeeded",
-                "classification": "passed",
-                "history": "retained"
-              },
-              {
-                "kind": "muzzle",
-                "label": "failed-workflow",
-                "state": "failed",
-                "classification": "failed",
-                "history": "retained"
-              },
-              {
-                "kind": "workcell",
-                "label": "contained-check",
-                "state": "succeeded",
-                "classification": "passed",
-                "history": "retained"
-              },
-              {
-                "kind": "lens",
-                "label": "intentional-browser-failure",
-                "state": "failed",
-                "classification": "failed",
-                "history": "retained"
-              },
-              {
-                "kind": "lens",
-                "label": "corrected-browser",
-                "state": "succeeded",
-                "classification": "passed",
-                "history": "retained"
-              }
-            ]
-          },
-          "agentCredentialSource": "host-run-token",
-          "team": [
-            {
-              "role": "lead",
-              "credentialSource": "host-run-token",
-              "state": "succeeded",
-              "classification": "plan-valid"
-            },
-            {
-              "role": "implementation",
-              "credentialSource": "host-run-token",
-              "state": "succeeded",
-              "classification": "passed"
-            },
-            {
-              "role": "testing",
-              "credentialSource": "host-run-token",
-              "state": "succeeded",
-              "classification": "passed"
-            },
-            {
-              "role": "review",
-              "credentialSource": "host-run-token",
-              "state": "succeeded",
-              "classification": "passed"
-            }
-          ]
+          "uiIndexSha256": "ed2ba50b7b55edc855a2b423886e3a92826a0574f2f63b4d49206824b8282efe"
         },
         {
           "name": "assurance",
           "status": "failed",
-          "exitCode": 1,
-          "timedOut": false,
+          "hostStopped": true,
           "rescuedContainers": 0,
-          "jobObservationMode": "concurrent-polling",
-          "productionBackgroundCompatibility": "see-pack-outcome",
-          "hostPackage": {
-            "name": "@paperclipai/server",
-            "version": "2026.1214.0",
-            "entrySha256": "7f6d0327643f8fed5f20d510a20068c100d18aae7911f78cddb5eff78ac6f701"
-          },
-          "pluginCommit": "61df2fb886d30c14fb28968b8c0b49039498c0ad",
-          "uiIndexSha256": "ed2ba50b7b55edc855a2b423886e3a92826a0574f2f63b4d49206824b8282efe",
-          "observedHostVersions": [
-            "2026.1214.0"
-          ],
+          "timedOut": false,
           "checks": [
             "fresh authenticated instance and local worker installation",
             "Assurance job observation: concurrent-polling"
           ],
-          "hostStopped": true,
-          "startedAt": "2026-12-16T14:23:03.648Z",
-          "finishedAt": "2026-12-16T14:25:14.705Z",
           "safeDiagnostic": {
             "triggerReturnedRun": true,
             "jobDiagnosticStatus": "observed",
@@ -500,231 +369,68 @@
           ],
           "failureSha256": "ca67be8c5e3e76a779d3e0dc36c27a60bf70d846c235ec94a507742765ee388e",
           "failureCategory": "harness-assertion-or-operation",
-          "lastCompletedCheck": "Assurance job observation: concurrent-polling"
+          "uiIndexSha256": "ed2ba50b7b55edc855a2b423886e3a92826a0574f2f63b4d49206824b8282efe"
         },
         {
           "name": "baseline-admission",
           "status": "passed",
-          "exitCode": 0,
-          "timedOut": false,
+          "hostStopped": true,
           "rescuedContainers": 0,
-          "hostPackage": {
-            "name": "@paperclipai/server",
-            "version": "2026.1117.0",
-            "entrySha256": "5771d438742d49d08e6340c5bd9950286928ab8312131e37bca99592bc30c624"
-          },
-          "pluginCommit": "61df2fb886d30c14fb28968b8c0b49039498c0ad",
-          "observedHostVersions": [
-            "2026.1117.0"
-          ],
-          "checks": [
-            "fresh authenticated instance and local worker installation",
-            "duplicate prepare reconciles one card; unauthenticated and unapproved start denied",
-            "authenticated nonmember cannot approve or start another company's request",
-            "agent with real host run attribution cannot accept human-only card or forge board identity",
-            "cross-company status, start and cancel denied even for shared administrator",
-            "host-recorded board acceptance authorizes native Kujo; terminal replay immutable",
-            "host-approved canonical Eval retains native pass/fail receipts without replay",
-            "company-configured host workspace capture, review preview and approved native execution",
-            "changed host inputs invalidate approval; disabled execution still permits scoped cancellation",
-            "late acceptance cannot undo durable cancellation",
-            "concurrent worker cancellation stops running native fixture and remains final",
-            "abrupt authenticated worker crash stops native heartbeat before its deadline; lost observation remains uncertain and cannot replay",
-            "non-purge reinstall preserves plugin identity, pending approval and terminal receipt",
-            "full authenticated host/database restart preserves session, pending card, cancellation and terminal result",
-            "queued start intent and scheduled job registration survive full host/database restart",
+          "timedOut": false,
+          "checkCount": 18,
+          "selectedChecks": [
             "explicit authenticated queue survives host/database restart; independent host job executes with fresh company scope and skips cancelled work",
             "real PostgreSQL enforces twenty active request slots and releases cancelled capacity",
             "real PostgreSQL admits two running owners and keeps a third approved request pending"
-          ],
-          "hostStopped": true,
-          "startedAt": "2026-12-16T14:10:29.527Z",
-          "finishedAt": "2026-12-16T14:11:16.050Z"
+          ]
         },
         {
           "name": "baseline-assurance",
           "status": "passed",
-          "exitCode": 0,
-          "timedOut": false,
+          "hostStopped": true,
           "rescuedContainers": 0,
-          "jobObservationMode": "concurrent-polling",
-          "productionBackgroundCompatibility": "see-pack-outcome",
-          "hostPackage": {
-            "name": "@paperclipai/server",
-            "version": "2026.1117.0",
-            "entrySha256": "5771d438742d49d08e6340c5bd9950286928ab8312131e37bca99592bc30c624"
-          },
-          "pluginCommit": "61df2fb886d30c14fb28968b8c0b49039498c0ad",
-          "uiIndexSha256": "0e08c6b0ff89ec77a72f2d2ee7e86160a446097d4700505cc561e65d86ebe81b",
-          "observedHostVersions": [
-            "2026.1117.0"
-          ],
-          "checks": [
-            "fresh authenticated instance and local worker installation",
-            "Assurance job observation: concurrent-polling",
-            "Native packwrite fixture plan: plan-valid with retained history",
-            "Native muzzle fixture workflow: passed with retained history",
-            "Native muzzle fixture failed-workflow: failed with retained history",
-            "Native workcell fixture contained-check: passed with retained history",
-            "Native lens fixture intentional-browser-failure: failed with retained history",
-            "Native lens fixture corrected-browser: passed with retained history",
-            "Agent credential observation: fixture-persistent-agent-key; runtime mode verifies host agent/company/run environment identity and has no persistent-key fallback",
+          "timedOut": false,
+          "checkCount": 12,
+          "selectedChecks": [
             "4 real process agents: native reportsTo/parentId/checkout/run attribution, PackWrite plan, Workcell implementation proof, Lens interaction, Eval review, child evidence aggregation and human approval",
             "Native delegated evidence: 52 actual issues across bounded 50/2 API and browser pages, no omissions/duplicates, stale cursor rejected after membership change",
             "Real authenticated Paperclip: PackWrite, Muzzle, Workcell, Lens fail/corrected pass, stale acceptance, explicit native human waiver, cancellation, metadata import, delegation and restart persistence"
           ],
-          "hostStopped": true,
-          "startedAt": "2026-12-16T14:14:09.294Z",
-          "finishedAt": "2026-12-16T14:15:12.266Z",
-          "assurance": {
-            "mode": "full",
-            "jobObservationMode": "concurrent-polling",
-            "status": "passed",
-            "records": [
-              {
-                "kind": "packwrite",
-                "label": "plan",
-                "state": "succeeded",
-                "classification": "plan-valid",
-                "history": "retained"
-              },
-              {
-                "kind": "muzzle",
-                "label": "workflow",
-                "state": "succeeded",
-                "classification": "passed",
-                "history": "retained"
-              },
-              {
-                "kind": "muzzle",
-                "label": "failed-workflow",
-                "state": "failed",
-                "classification": "failed",
-                "history": "retained"
-              },
-              {
-                "kind": "workcell",
-                "label": "contained-check",
-                "state": "succeeded",
-                "classification": "passed",
-                "history": "retained"
-              },
-              {
-                "kind": "lens",
-                "label": "intentional-browser-failure",
-                "state": "failed",
-                "classification": "failed",
-                "history": "retained"
-              },
-              {
-                "kind": "lens",
-                "label": "corrected-browser",
-                "state": "succeeded",
-                "classification": "passed",
-                "history": "retained"
-              }
-            ]
-          },
-          "agentCredentialSource": "fixture-persistent-agent-key",
-          "team": [
-            {
-              "role": "lead",
-              "credentialSource": "fixture-persistent-agent-key",
-              "state": "succeeded",
-              "classification": "plan-valid"
-            },
-            {
-              "role": "implementation",
-              "credentialSource": "fixture-persistent-agent-key",
-              "state": "succeeded",
-              "classification": "passed"
-            },
-            {
-              "role": "testing",
-              "credentialSource": "fixture-persistent-agent-key",
-              "state": "succeeded",
-              "classification": "passed"
-            },
-            {
-              "role": "review",
-              "credentialSource": "fixture-persistent-agent-key",
-              "state": "succeeded",
-              "classification": "passed"
-            }
-          ]
+          "uiIndexSha256": "0e08c6b0ff89ec77a72f2d2ee7e86160a446097d4700505cc561e65d86ebe81b"
         },
         {
           "name": "baseline-job-scope",
           "status": "passed",
-          "exitCode": 0,
-          "timedOut": false,
+          "hostStopped": true,
           "rescuedContainers": 0,
-          "hostPackage": {
-            "name": "@paperclipai/server",
-            "version": "2026.1117.0",
-            "entrySha256": "5771d438742d49d08e6340c5bd9950286928ab8312131e37bca99592bc30c624"
-          },
-          "pluginCommit": "61df2fb886d30c14fb28968b8c0b49039498c0ad",
-          "observedHostVersions": [
-            "2026.1117.0"
-          ],
-          "checks": [
+          "timedOut": false,
+          "checkCount": 4,
+          "selectedChecks": [
             "fresh authenticated instance and local worker installation",
             "job-scope fixture company explicitly configured through the public administrator API",
             "job-scope control: approved queue completes when only public scheduler metadata is polled",
             "job-scope overlap: independently approved queue completes while an authenticated company action remains active"
-          ],
-          "hostStopped": true,
-          "startedAt": "2026-12-16T14:09:20.955Z",
-          "finishedAt": "2026-12-16T14:09:31.267Z"
+          ]
         },
         {
           "name": "baseline-workflows",
           "status": "passed",
-          "exitCode": 0,
-          "timedOut": false,
+          "hostStopped": true,
           "rescuedContainers": 0,
-          "hostPackage": {
-            "name": "@paperclipai/server",
-            "version": "2026.1117.0",
-            "entrySha256": "5771d438742d49d08e6340c5bd9950286928ab8312131e37bca99592bc30c624"
-          },
-          "pluginCommit": "61df2fb886d30c14fb28968b8c0b49039498c0ad",
-          "observedHostVersions": [
-            "2026.1117.0"
-          ],
-          "checks": [
-            "fresh authenticated instance and local worker installation",
-            "Dispatch job observation: concurrent-polling",
-            "Dispatch rejects unapproved start, reconciles duplicate preparation and retains explicit human-approved queued intent",
-            "Dispatch host job registration survives full host/database restart",
+          "timedOut": false,
+          "checkCount": 7,
+          "selectedChecks": [
             "workflow linked history exports preserve canonical receipts without raw commands; disabled recovery and cancellation remain available and foreign tenant reads fail",
             "production workflow job executes a projectless human-approved start after full host/database restart; native checkpoint requires a separate exact-revision human confirmation and explicit queued decision",
             "completed workflow and canonical host receipt survive another restart; cancelled pending start does not execute"
-          ],
-          "hostStopped": true,
-          "startedAt": "2026-12-16T14:11:16.127Z",
-          "finishedAt": "2026-12-16T14:14:09.205Z",
-          "workflow": {
-            "jobObservationMode": "concurrent-polling",
-            "scheduledObservations": []
-          }
+          ]
         },
         {
           "name": "broad",
           "status": "failed",
-          "exitCode": 1,
-          "timedOut": false,
+          "hostStopped": true,
           "rescuedContainers": 0,
-          "hostPackage": {
-            "name": "@paperclipai/server",
-            "version": "2026.1214.0",
-            "entrySha256": "7f6d0327643f8fed5f20d510a20068c100d18aae7911f78cddb5eff78ac6f701"
-          },
-          "pluginCommit": "61df2fb886d30c14fb28968b8c0b49039498c0ad",
-          "observedHostVersions": [
-            "2026.1214.0"
-          ],
+          "timedOut": false,
           "checks": [
             "fresh authenticated instance and local worker installation",
             "production handlers require settings, authenticated human identity and exact approval; duplicate preparation reconciles",
@@ -754,9 +460,6 @@
             "Dispatch rejects unapproved start, reconciles duplicate preparation and retains explicit human-approved queued intent",
             "Dispatch host job registration survives full host/database restart"
           ],
-          "hostStopped": true,
-          "startedAt": "2026-12-16T14:15:36.406Z",
-          "finishedAt": "2026-12-16T14:20:11.949Z",
           "safeDiagnostic": {
             "triggerReturnedRun": false,
             "jobDiagnosticStatus": "observed",
@@ -777,24 +480,14 @@
             "execution-host.mjs:316:7"
           ],
           "failureSha256": "ca67be8c5e3e76a779d3e0dc36c27a60bf70d846c235ec94a507742765ee388e",
-          "failureCategory": "harness-assertion-or-operation",
-          "lastCompletedCheck": "Dispatch host job registration survives full host/database restart"
+          "failureCategory": "harness-assertion-or-operation"
         },
         {
           "name": "connections",
           "status": "passed",
-          "exitCode": 0,
-          "timedOut": false,
+          "hostStopped": true,
           "rescuedContainers": 0,
-          "hostPackage": {
-            "name": "@paperclipai/server",
-            "version": "2026.1214.0",
-            "entrySha256": "7f6d0327643f8fed5f20d510a20068c100d18aae7911f78cddb5eff78ac6f701"
-          },
-          "pluginCommit": "61df2fb886d30c14fb28968b8c0b49039498c0ad",
-          "observedHostVersions": [
-            "2026.1214.0"
-          ],
+          "timedOut": false,
           "checks": [
             "fresh authenticated instance and local worker installation",
             "connections: uninstalled connection hides tool and authenticated execution returns404 tool_not_found",
@@ -803,26 +496,14 @@
             "connections: Ask-first exposes tool but returns409 approval_required with scoped approval card and invocation IDs",
             "connections: restart retains one active connection and one company install; helper preserves existing access",
             "connections: official host-issued short-lived agent key discovers Kujo before expiry and receives401 afterward; process JWT expiry is not separately qualified"
-          ],
-          "hostStopped": true,
-          "startedAt": "2026-12-16T14:21:12.743Z",
-          "finishedAt": "2026-12-16T14:21:38.918Z"
+          ]
         },
         {
           "name": "core",
           "status": "passed",
-          "exitCode": 0,
-          "timedOut": false,
+          "hostStopped": true,
           "rescuedContainers": 0,
-          "hostPackage": {
-            "name": "@paperclipai/server",
-            "version": "2026.1214.0",
-            "entrySha256": "7f6d0327643f8fed5f20d510a20068c100d18aae7911f78cddb5eff78ac6f701"
-          },
-          "pluginCommit": "61df2fb886d30c14fb28968b8c0b49039498c0ad",
-          "observedHostVersions": [
-            "2026.1214.0"
-          ],
+          "timedOut": false,
           "checks": [
             "fresh authenticated instance and local worker installation",
             "core board actions execute real pinned review/context/failure/map/language/Spec/Fence/Concord/ShipCheck/import workflows without workspace writes",
@@ -831,52 +512,27 @@
             "core agent package inspection, native knowledge ingest/query/freshness/delete and assigned workflow inspect/list cover three additional public tools with malformed negatives",
             "authenticated assigned-agent core tools return structured native evidence, enforce two-stage context selection, redact run evidence and reject disabled/forged requests",
             "core revoked agent credential is rejected by the public tool endpoint"
-          ],
-          "hostStopped": true,
-          "startedAt": "2026-12-16T14:15:12.381Z",
-          "finishedAt": "2026-12-16T14:15:36.318Z"
+          ]
         },
         {
           "name": "events",
           "status": "passed",
-          "exitCode": 0,
-          "timedOut": false,
+          "hostStopped": true,
           "rescuedContainers": 0,
-          "hostPackage": {
-            "name": "@paperclipai/server",
-            "version": "2026.1214.0",
-            "entrySha256": "7f6d0327643f8fed5f20d510a20068c100d18aae7911f78cddb5eff78ac6f701"
-          },
-          "pluginCommit": "61df2fb886d30c14fb28968b8c0b49039498c0ad",
-          "observedHostVersions": [
-            "2026.1214.0"
-          ],
+          "timedOut": false,
           "checks": [
             "fresh authenticated instance and local worker installation",
             "public in_review issue.updated event retains incomplete acceptance evidence without changing native issue status",
             "done handoff observes changed source; repeated identical evidence deduplicates during bounded observation and creates no execution requests or approval cards",
             "event-created acceptance evidence survives full host/database restart without explicit acceptance action"
-          ],
-          "hostStopped": true,
-          "startedAt": "2026-12-16T14:20:51.578Z",
-          "finishedAt": "2026-12-16T14:21:12.653Z"
+          ]
         },
         {
           "name": "install",
           "status": "passed",
-          "exitCode": 0,
-          "timedOut": false,
+          "hostStopped": true,
           "rescuedContainers": 0,
-          "hostPackage": {
-            "name": "@paperclipai/server",
-            "version": "2026.1214.0",
-            "entrySha256": "7f6d0327643f8fed5f20d510a20068c100d18aae7911f78cddb5eff78ac6f701"
-          },
-          "pluginCommit": "61df2fb886d30c14fb28968b8c0b49039498c0ad",
-          "observedHostVersions": [
-            "2026.1117.0",
-            "2026.1214.0"
-          ],
+          "timedOut": false,
           "checks": [
             "fresh authenticated instance and local worker installation",
             "host migration creates the legacy plugin company connection without fixture activation or permission repair",
@@ -884,39 +540,19 @@
             "fixed bundled run-example executes through the authenticated board bridge with exact expected output",
             "official target CLI scoped package plus separate --version installs registry plugin 0.3.0 and host reports exact version",
             "official target CLI scoped name@version still fails package-path resolution; separate --version is the verified pinned workaround"
-          ],
-          "hostStopped": true,
-          "startedAt": "2026-12-16T14:21:38.998Z",
-          "finishedAt": "2026-12-16T14:22:12.870Z",
-          "migration": {
-            "from": "2026.1117.0",
-            "to": "2026.1214.0",
-            "evidenceRetained": true
-          }
+          ]
         },
         {
           "name": "job-scope",
           "status": "failed",
-          "exitCode": 1,
-          "timedOut": false,
+          "hostStopped": true,
           "rescuedContainers": 0,
-          "hostPackage": {
-            "name": "@paperclipai/server",
-            "version": "2026.1214.0",
-            "entrySha256": "7f6d0327643f8fed5f20d510a20068c100d18aae7911f78cddb5eff78ac6f701"
-          },
-          "pluginCommit": "61df2fb886d30c14fb28968b8c0b49039498c0ad",
-          "observedHostVersions": [
-            "2026.1214.0"
-          ],
+          "timedOut": false,
           "checks": [
             "fresh authenticated instance and local worker installation",
             "job-scope fixture company explicitly configured through the public administrator API",
             "job-scope control: approved queue completes when only public scheduler metadata is polled"
           ],
-          "hostStopped": true,
-          "startedAt": "2026-12-16T14:09:08.959Z",
-          "finishedAt": "2026-12-16T14:09:20.856Z",
           "safeDiagnostic": {
             "phase": "job-scope-overlap",
             "controlSucceeded": true,
@@ -930,50 +566,27 @@
             "execution-host.mjs:336:5"
           ],
           "failureSha256": "1db00ef8042f71270c137c04977ab24c05d10ecddb58e4e009f4934a50294c46",
-          "failureCategory": "harness-assertion-or-operation",
-          "lastCompletedCheck": "job-scope control: approved queue completes when only public scheduler metadata is polled"
+          "failureCategory": "harness-assertion-or-operation"
         },
         {
           "name": "knowledge",
           "status": "passed",
-          "exitCode": 0,
-          "timedOut": false,
+          "hostStopped": true,
           "rescuedContainers": 0,
-          "hostPackage": {
-            "name": "@paperclipai/server",
-            "version": "2026.1214.0",
-            "entrySha256": "7f6d0327643f8fed5f20d510a20068c100d18aae7911f78cddb5eff78ac6f701"
-          },
-          "pluginCommit": "61df2fb886d30c14fb28968b8c0b49039498c0ad",
-          "observedHostVersions": [
-            "2026.1214.0"
-          ],
+          "timedOut": false,
           "checks": [
             "fresh authenticated instance and local worker installation",
             "knowledge fresh host migration, explicit selection, native cited query and bounded evidence export",
             "private knowledge index and native cited queries survive full authenticated host/database restart",
             "knowledge detects changed sources, preserves failed replacement, isolates tenants and permits disabled cleanup"
-          ],
-          "hostStopped": true,
-          "startedAt": "2026-12-16T14:20:12.045Z",
-          "finishedAt": "2026-12-16T14:20:30.283Z"
+          ]
         },
         {
           "name": "run-tab",
           "status": "blocked",
-          "exitCode": 1,
-          "timedOut": false,
+          "hostStopped": true,
           "rescuedContainers": 0,
-          "hostPackage": {
-            "name": "@paperclipai/server",
-            "version": "2026.1214.0",
-            "entrySha256": "7f6d0327643f8fed5f20d510a20068c100d18aae7911f78cddb5eff78ac6f701"
-          },
-          "pluginCommit": "61df2fb886d30c14fb28968b8c0b49039498c0ad",
-          "uiIndexSha256": "ed2ba50b7b55edc855a2b423886e3a92826a0574f2f63b4d49206824b8282efe",
-          "observedHostVersions": [
-            "2026.1214.0"
-          ],
+          "timedOut": false,
           "checks": [
             "fresh authenticated instance and local worker installation",
             "actual host task detail renders the Kujo workspace with authenticated bridge data",
@@ -981,10 +594,6 @@
             "Classic task interface Kujo detail tab preserves issue-scoped evidence",
             "actual host project Kujo detail tab renders and does not carry issue evidence across navigation"
           ],
-          "hostStopped": true,
-          "startedAt": "2026-12-16T14:22:30.409Z",
-          "finishedAt": "2026-12-16T14:23:03.556Z",
-          "blocker": "Released host has no Kujo run detail tab; issue/default/Classic/project UI checks passed.",
           "safeDiagnostic": {},
           "failureLocations": [
             "production-ui.mjs:77:78",
@@ -992,24 +601,15 @@
           ],
           "failureSha256": "d499fad88ddeaf966c4c75a8d7d58cc705788009a05578064ddac458a89502ab",
           "failureCategory": "missing-run-tab",
-          "lastCompletedCheck": "actual host project Kujo detail tab renders and does not carry issue evidence across navigation"
+          "blocker": "Released host has no Kujo run detail tab; issue/default/Classic/project UI checks passed.",
+          "uiIndexSha256": "ed2ba50b7b55edc855a2b423886e3a92826a0574f2f63b4d49206824b8282efe"
         },
         {
           "name": "ui",
           "status": "passed",
-          "exitCode": 0,
-          "timedOut": false,
+          "hostStopped": true,
           "rescuedContainers": 0,
-          "hostPackage": {
-            "name": "@paperclipai/server",
-            "version": "2026.1214.0",
-            "entrySha256": "7f6d0327643f8fed5f20d510a20068c100d18aae7911f78cddb5eff78ac6f701"
-          },
-          "pluginCommit": "61df2fb886d30c14fb28968b8c0b49039498c0ad",
-          "uiIndexSha256": "ed2ba50b7b55edc855a2b423886e3a92826a0574f2f63b4d49206824b8282efe",
-          "observedHostVersions": [
-            "2026.1214.0"
-          ],
+          "timedOut": false,
           "checks": [
             "fresh authenticated instance and local worker installation",
             "actual host task detail renders the Kujo workspace with authenticated bridge data",
@@ -1017,27 +617,14 @@
             "Classic task interface Kujo detail tab preserves issue-scoped evidence",
             "actual host project Kujo detail tab renders and does not carry issue evidence across navigation"
           ],
-          "hostStopped": true,
-          "startedAt": "2026-12-16T14:22:13.049Z",
-          "finishedAt": "2026-12-16T14:22:30.310Z"
+          "uiIndexSha256": "ed2ba50b7b55edc855a2b423886e3a92826a0574f2f63b4d49206824b8282efe"
         },
         {
           "name": "workflows-quiescent",
           "status": "passed",
-          "exitCode": 0,
-          "timedOut": false,
+          "hostStopped": true,
           "rescuedContainers": 0,
-          "jobObservationMode": "quiescent-host-jobs-diagnostic",
-          "productionBackgroundCompatibility": "not-qualified",
-          "hostPackage": {
-            "name": "@paperclipai/server",
-            "version": "2026.1214.0",
-            "entrySha256": "7f6d0327643f8fed5f20d510a20068c100d18aae7911f78cddb5eff78ac6f701"
-          },
-          "pluginCommit": "61df2fb886d30c14fb28968b8c0b49039498c0ad",
-          "observedHostVersions": [
-            "2026.1214.0"
-          ],
+          "timedOut": false,
           "checks": [
             "fresh authenticated instance and local worker installation",
             "Dispatch job observation: quiescent-host-jobs-diagnostic; real schedule with no concurrent plugin polling; production background compatibility not qualified",
@@ -1046,26 +633,21 @@
             "workflow linked history exports preserve canonical receipts without raw commands; disabled recovery and cancellation remain available and foreign tenant reads fail",
             "production workflow job executes a projectless human-approved start after full host/database restart; native checkpoint requires a separate exact-revision human confirmation and explicit queued decision",
             "completed workflow and canonical host receipt survive another restart; cancelled pending start does not execute"
-          ],
-          "hostStopped": true,
-          "startedAt": "2026-12-16T14:26:13.981Z",
-          "finishedAt": "2026-12-16T14:29:10.010Z",
-          "workflow": {
-            "jobObservationMode": "quiescent-host-jobs-diagnostic",
-            "productionBackgroundCompatibility": "not-qualified",
-            "scheduledObservations": [
-              {
-                "trigger": "schedule",
-                "status": "succeeded"
-              },
-              {
-                "trigger": "schedule",
-                "status": "succeeded"
-              }
-            ]
-          }
+          ]
         }
-      ]
+      ],
+      "hostPackageEvidence": {
+        "2026.1214.0": {
+          "name": "@paperclipai/server",
+          "version": "2026.1214.0",
+          "entrySha256": "7f6d0327643f8fed5f20d510a20068c100d18aae7911f78cddb5eff78ac6f701"
+        },
+        "2026.1117.0": {
+          "name": "@paperclipai/server",
+          "version": "2026.1117.0",
+          "entrySha256": "5771d438742d49d08e6340c5bd9950286928ab8312131e37bca99592bc30c624"
+        }
+      }
     },
     {
       "run": 49818898219,
