@@ -50,20 +50,22 @@ export async function qualifyProductionConnections({ call, companyId, projectId,
     assert.ok(result.data);
     assert.ok(Array.isArray(result.data.records));
     record("explicit fixture activation enables scoped read through real agent route");
+    // The legacy route validates scope before entering the gateway; these
+    // denials have exact error messages, not gateway reasonCode fields.
     const deniedContexts = [
-      [{ companyId: randomUUID() }, "actor_company_mismatch"],
-      [{ agentId: randomUUID() }, "actor_agent_mismatch"],
-      [{ runId: randomUUID() }, "actor_run_mismatch"],
-      [{ projectId: randomUUID() }, "run_context_mismatch"],
+      [{ companyId: randomUUID() }, "Agent key cannot access another company"],
+      [{ agentId: randomUUID() }, '"runContext.agentId" does not belong to "runContext.companyId"'],
+      [{ runId: randomUUID() }, '"runContext.runId" does not belong to "runContext.companyId"'],
+      [{ projectId: randomUUID() }, '"runContext.projectId" does not belong to "runContext.companyId"'],
     ];
     for (const [overrides, reason] of deniedContexts) {
       const denied = (await call("/plugins/tools/execute", { method: "POST", token, runId, status: 403, body: {
         tool: name, parameters: { scope: "issue", issueId: issue.id },
         runContext: { companyId, projectId, agentId: agent.id, runId, ...overrides },
       } })).data;
-      assert.equal(denied.reasonCode, reason);
+      assert.equal(denied.error, reason);
     }
-    record("public plugin route rejects mismatched company, agent, run and stored project context with exact403 reasons");
+    record("public plugin route rejects foreign company and nonexistent agent, run and project with exact403 errors");
     try {
       await configure(allIds.filter(id => id !== entry.id));
       await waitUntil(async () => !(await listed()).some(tool => tool.name === name), 30_000);
