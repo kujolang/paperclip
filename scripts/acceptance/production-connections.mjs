@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
 import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ensureFixturePluginConnection, findPluginConnections, requiresPluginConnection } from "./plugin-connection.mjs";
@@ -49,6 +50,20 @@ export async function qualifyProductionConnections({ call, companyId, projectId,
     assert.ok(result.data);
     assert.ok(Array.isArray(result.data.records));
     record("explicit fixture activation enables scoped read through real agent route");
+    const deniedContexts = [
+      [{ companyId: randomUUID() }, "actor_company_mismatch"],
+      [{ agentId: randomUUID() }, "actor_agent_mismatch"],
+      [{ runId: randomUUID() }, "actor_run_mismatch"],
+      [{ projectId: randomUUID() }, "run_context_mismatch"],
+    ];
+    for (const [overrides, reason] of deniedContexts) {
+      const denied = (await call("/plugins/tools/execute", { method: "POST", token, runId, status: 403, body: {
+        tool: name, parameters: { scope: "issue", issueId: issue.id },
+        runContext: { companyId, projectId, agentId: agent.id, runId, ...overrides },
+      } })).data;
+      assert.equal(denied.reasonCode, reason);
+    }
+    record("public plugin route rejects mismatched company, agent, run and stored project context with exact403 reasons");
     try {
       await configure(allIds.filter(id => id !== entry.id));
       await waitUntil(async () => !(await listed()).some(tool => tool.name === name), 30_000);
@@ -72,6 +87,30 @@ export async function qualifyProductionConnections({ call, companyId, projectId,
     }
     await waitUntil(async () => (await listed()).some(tool => tool.name === name), 30_000);
     assert.equal((await execute()).result.error, undefined);
+    // A legitimate project ID cannot be grafted onto a projectless issue.
+    // This exercises the released1214 null-project guard through public APIs.
+    await call(`/heartbeat-runs/${runId}/cancel`, { method: "POST", body: {} });
+    const projectless = (await call(`/companies/${companyId}/issues`, { method: "POST", status: 201, body: {
+      title: "Projectless connection scope fixture", assigneeAgentId: agent.id, status: "backlog",
+    } })).data;
+    assert.equal(projectless.projectId, null);
+    runId = (await call(`/agents/${agent.id}/heartbeat/invoke`, { method: "POST", status: 202, body: {
+      reason: "projectless_connection_qualification", payload: { issueId: projectless.id },
+    } })).data.id;
+    await waitUntil(async () => (await call(`/heartbeat-runs/${runId}`)).data.status === "running", 30_000);
+    await call(`/issues/${projectless.id}/checkout`, { method: "POST", token, runId, body: {
+      agentId: agent.id, expectedStatuses: ["backlog", "todo", "in_progress"],
+    } });
+    const projectlessBody = { tool: name, parameters: { scope: "issue", issueId: projectless.id },
+      runContext: { companyId, agentId: agent.id, runId } };
+    const mismatched = (await call("/plugins/tools/execute", { method: "POST", token, runId, status: 403,
+      body: { ...projectlessBody, runContext: { ...projectlessBody.runContext, projectId } },
+    })).data;
+    assert.equal(mismatched.reasonCode, "run_context_mismatch");
+    const allowedProjectless = (await call("/plugins/tools/execute", { method: "POST", token, runId, body: projectlessBody })).data;
+    assert.equal(allowedProjectless.result.error, undefined);
+    assert.ok(Array.isArray(allowedProjectless.result.data.records));
+    record("projectless issue rejects an injected same-company project and accepts its authentic projectless context");
   } finally {
     try { if (runId) await call(`/heartbeat-runs/${runId}/cancel`, { method: "POST", body: {} }); }
     finally { await call(`/agents/${agent.id}/keys/${key.id}`, { method: "DELETE" }); }
