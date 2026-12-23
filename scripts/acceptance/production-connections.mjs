@@ -1,3 +1,4 @@
+import { qualifyCompanyExecutionPolicy } from "./company-execution-policy.mjs";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { writeFile } from "node:fs/promises";
@@ -148,5 +149,6 @@ export async function qualifyProductionConnections({ call, companyId, projectId,
   } finally {
     await call(`/agents/${expiring.agentId}/keys/${expiring.key.id}`, { method: "DELETE" });
   }
+  await qualifyCompanyExecutionPolicy({ call, companyId, adapterConfig: { command: node, args: [join(root, "connection-agent.mjs")] }, hostVersion, stop, start, waitUntil, record });
   await json("connections.json", { schemaVersion: 1, hostVersion, connectionId, outcomes, scope: "Disposable no-auth plugin connection; actual agent public tool route; no approval executed and no external effects" });
 }
