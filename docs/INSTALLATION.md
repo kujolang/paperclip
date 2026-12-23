@@ -1,8 +1,10 @@
 # Installation
 
+Paperclip1207 is a tested upgrade candidate with an unresolved queued-execution regression. Do not use this sweep as approval to upgrade an existing deployment; see the [blocker and rollback procedure](COMPATIBILITY_SWEEP_2026_12_09.md).
+
 ## Requirements
 
-- Paperclip `2026.1012.0` or later; stable `2026.1106.0` is the November 11 tested target (see [coverage and limits](COMPATIBILITY_SWEEP_2026_11_11.md))
+- Paperclip `2026.1012.0` or later; stable `2026.1207.0` is the December 9 sweep target (see [recorded coverage and limits](COMPATIBILITY_SWEEP_2026_12_09.md))
 - patched Node.js `>=24.22.1 <25` or `>=26.12.1` (the package engine requirement)
 - a Paperclip project with a local Git workspace for Review and Context Packs
 
@@ -12,10 +14,10 @@
 npx paperclipai plugin install @kujolang/paperclip
 ```
 
-For a pinned plugin version, Paperclip 2026.1106.0 supports the separate option:
+For a pinned plugin version, Paperclip 2026.1207.0 supports the separate option:
 
 ```bash
-npx paperclipai@2026.1106.0 plugin install @kujolang/paperclip --version 0.3.0
+npx paperclipai@2026.1207.0 plugin install @kujolang/paperclip --version 0.3.0
 ```
 
 That exact CLI path was verified against a disposable host. Combined scoped
@@ -24,7 +26,9 @@ references such as `@kujolang/paperclip@0.3.0` still fail package-path resolutio
 The pinned example selects the 0.3.0 release. Review the [release notes](RELEASE_0_3_0.md)
 for the new opt-in assurance workflows and upgrade boundaries.
 
-Restart Paperclip if it is running. Open an issue and confirm that the Kujo workspace appears in the current task view. On project pages, open the **Kujo** tab. No Classic Task Interface setting is required. Paperclip `2026.1106.0` does not mount plugin tabs on run pages: the Kujo run panel is unavailable in that host UI, although retained run evidence remains accessible through the agent tools. This is an observed host limitation, not removal of the plugin's read-only run component.
+On Paperclip1202 and later, activate the Kujo company app connection in Tools and select the intended agents/tool permissions; a fresh system plugin install alone does not grant agent tool access. Migrated connections preserve existing permissions. See the README activation guidance.
+
+Restart Paperclip if it is running. Open an issue and confirm that the Kujo workspace appears in the current task view. On project pages, open the **Kujo** tab. No Classic Task Interface setting is required. Paperclip `2026.1207.0` does not mount plugin tabs on run pages: the Kujo run panel is unavailable in that host UI, although retained run evidence remains accessible through the agent tools. This is an observed host limitation, not removal of the plugin's read-only run component.
 
 The package installs `@kujolang/kujo-runtime` and one matching optional native package. Supported targets are macOS arm64/x64, Linux arm64/x64, and Windows x64. No Kujo package uses `preinstall`, `install`, or `postinstall`.
 
@@ -40,18 +44,14 @@ Use Paperclip's normal plugin uninstall flow. A standard uninstall follows the h
 
 ## Develop from source
 
-Clone `kujolang/kujo` and `kujolang/paperclip` as siblings. Build Kujo, then install and verify the plugin:
+Install and verify the plugin using its pinned native runtime:
 
 ```bash
-cd kujo
-cargo build --release --bin kujo
-
-cd ../paperclip
 npm ci --ignore-scripts
 npm run verify
 ```
 
-Set `KUJO_INTEGRATION_BINARY` if the Kujo binary is not at `../kujo/target/release/kujo`.
+The real-component tests resolve `@kujolang/kujo-runtime` by default. To test a separately built Kujo runtime, explicitly set `KUJO_INTEGRATION_BINARY` to its existing absolute or repository-relative path after checking its version. A sibling source checkout is optional.
 
 ## Verify a release
 

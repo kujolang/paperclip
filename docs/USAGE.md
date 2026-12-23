@@ -1,8 +1,12 @@
 # Usage
 
+## Agent tool activation
+
+On Paperclip 2026.1202.0 and later, installing the system plugin does not enable its tools for agents in a new company. Activate the Kujo app connection for that company through the normal Tools setup, then select the intended agents and tool permissions. Off and Ask-first remain enforced by Paperclip. Existing installations are migrated to company connections; verify that access survived before changing operator restrictions. Board UI access alone does not establish agent tool access.
+
 ## Paperclip UI
 
-Open an issue and Kujo appears inline in Paperclip's current task view. There is no Classic Task Interface prerequisite. Project pages expose the **Kujo** detail tab. In Paperclip 2026.1117.0, issue detail tabs require Classic Task Interface; the default task view still provides Kujo inline. The exported read-only run panel requires a host run-tab mount; Paperclip `2026.1117.0` still lacks that mount, as verified in the [compatibility sweep](COMPATIBILITY_SWEEP_2026_11_25.md). Use scoped `list-evidence` and `get-evidence` agent tools for retained run records in this host. A [verified host repair](RUN_TAB_RECOVERY_2026_11_12.md) adds the run tab in a separate fork branch; it is not yet part of the upstream release. On a patched host, open an agent run and choose **Kujo** to read its retained evidence; creation and clearing controls remain unavailable there.
+Open an issue and Kujo appears inline in Paperclip's current task view. There is no Classic Task Interface prerequisite. Project pages expose the **Kujo** detail tab. In Paperclip 2026.1207.0, issue detail tabs require Classic Task Interface; the default task view still provides Kujo inline. The exported read-only run panel requires a host run-tab mount; Paperclip `2026.1207.0` still lacks that mount, as verified in the [compatibility sweep](COMPATIBILITY_SWEEP_2026_12_09.md). Use scoped `list-evidence` and `get-evidence` agent tools for retained run records in this host. A [verified host repair](RUN_TAB_RECOVERY_2026_11_12.md) adds the run tab in a separate fork branch; it is not yet part of the upstream release. On a patched host, open an agent run and choose **Kujo** to read its retained evidence; creation and clearing controls remain unavailable there.
 
 - **Generate Review Pack** measures the current working tree and builds a handoff.
 - **Generate Context Pack** selects files for a task at minimal, focused, or broad depth.
