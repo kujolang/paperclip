@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Prepare the exact Paperclip SDK/shared `2026.1221.0` candidate and refresh the compatibility report. Add an isolated company Emergency STOP regression fixture covering process cancellation, blocked admission, restart persistence and resume. Enable native startup recovery only in that isolated connections fixture; two local runs and corrected full Linux CI pass all 12 connection checks. The released job-scope defect and missing run outlet still block promotion; no shared deployment or package publication occurs.
+
 - Qualify the exact Paperclip SDK/shared2026.1214.0 release in disposable hosts. Extend public gateway regression coverage for company, agent, run and project-context denials, including authentic projectless execution. Deployment remains gated by live background-job and run-detail results.
 
 - Read Lens dependency admission versions from the package pins so supported Playwright and axe updates remain usable; retain exact installed-version validation.
