@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { chromium, expect } from "@playwright/test";
 
 /** Optional real-host browser checks; all accounts, content and cookies are disposable. */
-export async function qualifyProductionUi({ call, companyId, projectId, issueId, root, base, cookie, checks }) {
+export async function qualifyProductionUi({ call, companyId, projectId, issueId, root, base, cookie, checks, waitUntil }) {
   const browser = await chromium.launch({
     ...(process.env.KUJO_ACCEPTANCE_BROWSER ? { executablePath: process.env.KUJO_ACCEPTANCE_BROWSER } : {}),
   });
@@ -66,6 +66,7 @@ export async function qualifyProductionUi({ call, companyId, projectId, issueId,
       try {
         runId = (await call(`/agents/${agent.id}/heartbeat/invoke`, { method: "POST", status: 202, body: { reason: "ui_qualification", idempotencyKey: `ui-${agent.id}` } })).data.id;
         assert.ok(runId);
+        await waitUntil(async () => (await call(`/heartbeat-runs/${runId}`)).data.status === "running", 30_000);
         const title = "Retained run browser fixture";
         const captured = (await call("/plugins/tools/execute", { method: "POST", token: key.token || key.key, runId, body: {
           tool: "kujolang.paperclip:capture-failure", parameters: { title, log: "Offline fixture" }, runContext: { companyId, projectId, agentId: agent.id, runId },
@@ -91,6 +92,7 @@ export async function qualifyProductionUi({ call, companyId, projectId, issueId,
           reason: "ui_qualification", idempotencyKey: `ui-second-${agent.id}`,
         } })).data.id;
         assert.ok(secondRunId && secondRunId !== runId);
+        await waitUntil(async () => (await call(`/heartbeat-runs/${secondRunId}`)).data.status === "running", 30_000);
         await page.goto(`${base}/agents/${agent.id}/runs/${secondRunId}`);
         await page.getByRole("tab", { name: "Kujo", exact: true }).click();
         await expect(page.getByText("Evidence history", { exact: true })).toBeVisible();

@@ -32,7 +32,21 @@ let shutdown: (() => Promise<void>) | undefined;
 const plugin = definePlugin({
   async setup(ctx) {
     const config = parsePluginConfig({});
-    const service = createExecutionCoordinator(ctx, {
+    let invocationScopeDenied = 0;
+    const observedDb = new Proxy(ctx.db, {
+      get(target, property, receiver) {
+        const value = Reflect.get(target, property, receiver);
+        if ((property !== "query" && property !== "execute") || typeof value !== "function") return value;
+        return async (...args: unknown[]) => {
+          try { return await Reflect.apply(value, target, args); }
+          catch (error) {
+            if (typeof error === "object" && error !== null && "code" in error && error.code === -32005) invocationScopeDenied++;
+            throw error;
+          }
+        };
+      },
+    });
+    const service = createExecutionCoordinator(new Proxy(ctx, { get(target, property, receiver) { return property === "db" ? observedDb : Reflect.get(target, property, receiver); } }), {
       async materialize(scope, plan, signal) {
         const workspace = await resolveWorkspace(ctx, { entityType: "issue", entityId: scope.issueId, companyId: scope.companyId });
         if (workspace.id !== plan.workspaceId || workspace.projectId !== plan.projectId || plan.workspaceDigest !== evidenceDigest({ id: workspace.id, path: workspace.path })) return null;
@@ -51,6 +65,27 @@ const plugin = definePlugin({
             collect: async (result) => ({ exitCode: result.exitCode, stdout: result.stdout }), dispose: async () => { await removeTree(directory); } };
         } catch (error) { await removeTree(directory); throw error; }
       },
+    });
+    let scopeHoldActive = false;
+    let releaseScopeHold: (() => void) | undefined;
+    ctx.actions.register("scope-diagnostic-fixture", async (_raw, actor) => {
+      if (!actor.companyId || actor.actor.type !== "user" || !actor.actor.userId || actor.actor.companyId !== actor.companyId) throw new Error("Authenticated board fixture identity required");
+      return { invocationScopeDenied, scopeHoldActive };
+    });
+    ctx.actions.register("hold-scope-fixture", async (_raw, actor) => {
+      if (!actor.companyId || actor.actor.type !== "user" || !actor.actor.userId || actor.actor.companyId !== actor.companyId) throw new Error("Authenticated board fixture identity required");
+      if (scopeHoldActive) throw new Error("Fixture scope is already held");
+      scopeHoldActive = true;
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      try {
+        await new Promise<void>(resolve => { releaseScopeHold = resolve; timer = setTimeout(resolve, 10_000); });
+        return { held: true };
+      } finally { clearTimeout(timer); scopeHoldActive = false; releaseScopeHold = undefined; }
+    });
+    ctx.actions.register("release-scope-fixture", async (_raw, actor) => {
+      if (!actor.companyId || actor.actor.type !== "user" || !actor.actor.userId || actor.actor.companyId !== actor.companyId) throw new Error("Authenticated board fixture identity required");
+      releaseScopeHold?.();
+      return { released: true };
     });
     ctx.jobs.register("queued-execution-fixture", async () => {
       const result = await service.drainQueued();

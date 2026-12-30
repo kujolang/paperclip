@@ -81,8 +81,11 @@ export async function nativeAssurance(input: { selection: Selection; directory: 
   let contained: Awaited<ReturnType<typeof prepareContainedMuzzle>> | undefined;
   if (selection.kind === "lens") {
     const target = localTarget(selection.target ?? "");
-    for (const [name, version] of [["playwright-core", "1.61.1"], ["axe-core", "4.11.4"]]) {
-      const manifest = JSON.parse(await readFile(join(packageRoot(), "node_modules", name!, "package.json"), "utf8"));
+    const pluginManifest = JSON.parse(await readFile(join(packageRoot(), "package.json"), "utf8"));
+    for (const name of ["playwright-core", "axe-core"]) {
+      const version = pluginManifest.optionalDependencies?.[name];
+      if (typeof version !== "string" || !/^\d+\.\d+\.\d+$/.test(version)) throw new Error(`Lens requires an exact optional ${name} version in package.json`);
+      const manifest = JSON.parse(await readFile(join(packageRoot(), "node_modules", name, "package.json"), "utf8"));
       if (manifest.version !== version) throw new Error(`Install optional ${name}@${version} for Lens`);
     }
     await symlink(join(packageRoot(), "node_modules"), join(native, "node_modules"), "dir");

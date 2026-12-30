@@ -42,7 +42,7 @@ npm run pack:verify
 npm run verify
 ```
 
-The real-component integration suite expects a compatible Kujo binary at `../kujo/target/release/kujo`. Set `KUJO_INTEGRATION_BINARY` to an absolute or repository-relative alternative when needed.
+The real-component integration suite resolves the installed, pinned `@kujolang/kujo-runtime` binary by default. Set `KUJO_INTEGRATION_BINARY` to an existing absolute or repository-relative alternative only when deliberately testing another runtime; verify its version first.
 
 ## Boundaries
 
